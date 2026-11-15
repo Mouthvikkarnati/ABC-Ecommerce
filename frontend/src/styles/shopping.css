@@ -1,0 +1,34 @@
+.shopping-page { max-width: 1150px; margin: 0 auto; padding: 8px 0 30px; color: #1f2937; }
+.shopping-page h1 { margin: 0 0 24px; }
+.shopping-page button { border: 0; border-radius: 5px; background: #f97316; color: white; padding: 10px 14px; cursor: pointer; }
+.shopping-page button:disabled { opacity: .55; cursor: not-allowed; }
+.shopping-page .shopping-danger { background: #b91c1c; }
+.shopping-table-wrap { width: 100%; overflow-x: auto; }
+.shopping-table { width: 100%; border-collapse: collapse; background: white; min-width: 620px; }
+.shopping-table th, .shopping-table td { border-bottom: 1px solid #e5e7eb; padding: 14px; text-align: left; }
+.shopping-table th { background: #f3f4f6; }
+.quantity-control { display: flex; gap: 8px; align-items: center; }
+.quantity-control input { width: 72px; padding: 8px; border: 1px solid #9ca3af; border-radius: 4px; }
+.shopping-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 22px; }
+.shopping-error { color: #b91c1c; }
+.shopping-success { color: #15803d; }
+.shopping-hint { color: #6b7280; }
+.orders-list { display: grid; gap: 18px; }
+.order-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
+.order-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.order-heading h2 { margin: 0; font-size: 19px; }
+.order-heading p { margin: 8px 0; color: #6b7280; }
+.order-card > p { overflow-wrap: anywhere; }
+.order-card .shopping-table-wrap { margin-top: 16px; }
+
+/* My Orders only: place payment details below expanded order items. */
+.order-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 16px 0; }
+.order-actions button, .order-actions .order-details-link { box-sizing: border-box; margin: 0; padding: 10px 15px; border-radius: 6px; font: inherit; font-size: 16px; line-height: 1.25; }
+.order-actions button:hover { background: #c2410c; }
+.order-expanded { margin-top: 22px; }
+.order-expanded h3 { margin: 0 0 14px; }
+.order-payment-details { border-top: 1px solid #ddd; margin-top: 22px; padding-top: 20px; }
+.order-payment-details p { margin: 8px 0; }
+@media (max-width: 600px) { .order-actions { gap: 12px; } }
+
+@media (max-width: 600px) { .shopping-actions, .order-heading { flex-wrap: wrap; } }

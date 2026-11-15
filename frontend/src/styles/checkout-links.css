@@ -1,0 +1,2 @@
+.checkout-link, .order-details-link { display: inline-block; padding: 10px 15px; margin: 8px 10px 8px 0; border-radius: 6px; background: #ea580c; color: white; text-decoration: none; }
+.checkout-link:hover, .order-details-link:hover { background: #c2410c; color: white; }

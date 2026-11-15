@@ -1,0 +1,14 @@
+p, admin, /api/admin/*,(GET)|(POST)|(PUT)|(DELETE)
+p, admin, /api/admin ,(GET)|(POST)|(PUT)|(DELETE)
+
+p, support, /api/admin/orders, GET
+
+p, customer, /api/orders/checkout, POST 
+p, customer, /api/orders/:user_id/:order_id, GET
+p, customer, /api/orders/:user_id, GET
+p, customer, /api/cart, (GET)|(POST)|(PUT)|(DELETE)
+p, customer, /api/cart/*, (GET)|(POST)|(PUT)|(DELETE)
+p, customer, /api/payments/execute, POST
+p, customer, /api/payments/process, POST
+p, customer, /api/payments/authorize, POST
+p, customer, /api/orders/me, GET

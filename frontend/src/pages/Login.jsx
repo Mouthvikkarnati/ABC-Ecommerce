@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate,useLocation } from "react-router-dom";
+
+import { loginUser } from "../services/authService";
+import { addCartItem } from "../services/cartService";
+import { getApiError, validEmail } from "../utils/validators";
+
+function Login({ onLogin }) {
+    const navigate = useNavigate();
+    const location = useLocation();
+   
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [errors, setErrors] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [welcomeMessage, setWelcomeMessage] = useState(() => location.state?.message || "");
+    const submitting = useRef(false);
+
+    useEffect(() => {
+        if (!location.state?.message) return;
+        const state = { ...location.state };
+        delete state.message;
+        navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true, state });
+    }, [location, navigate]);
+
+    useEffect(() => {
+        if (!welcomeMessage) return;
+        const timer = setTimeout(() => setWelcomeMessage(""), 2000);
+        return () => clearTimeout(timer);
+    }, [welcomeMessage]);
+
+    const isValid = validEmail(email) && password.length > 0;
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        if (!isValid || loading || submitting.current) return;
+        const purchase = location.state?.pendingPurchase;
+        if (purchase && (!Number.isInteger(purchase.productId) || purchase.productId < 1 || !Number.isInteger(purchase.quantity) || purchase.quantity < 1)) {
+            setErrors("Invalid purchase selection. Return to the product and select a quantity.");
+            return;
+        }
+        submitting.current = true;
+        setWelcomeMessage("");
+        setLoading(true);
+        setErrors("");
+        try {
+            const data = await loginUser(email.trim(), password);
+
+            localStorage.setItem("access_token", data.access_token);
+            onLogin();
+            if (purchase) {
+                await addCartItem(purchase.productId, purchase.quantity);
+                if (localStorage.getItem("access_token") !== data.access_token) return;
+                navigate("/cart", { replace: true });
+            } else {
+                navigate("/products", { replace: true });
+            }
+        } catch (err) {
+            setErrors(getApiError(err));
+        } finally {
+            submitting.current = false;
+            setLoading(false);
+        }
+    };
+
+    return (
+        <main className="auth-page">
+            <form className="auth-card" onSubmit={handleSubmit}>
+                <h2>Login</h2>
+
+                {welcomeMessage && (
+                    <p className="success">{welcomeMessage}</p>
+                )}
+
+                <label htmlFor="login-email">Email</label>
+                <input
+                    id="login-email"
+                    type="email"
+                    value={email}
+                    onChange={(event) =>{ setEmail(event.target.value);setErrors("");}}
+                    required
+                />
+                {email && !validEmail(email) && (
+                    <small> Enter a valid email address.</small>
+                )}
+
+                <label htmlFor="login-password">Password</label>
+                <input
+                    id="login-password"
+                    type="password"
+                    value={password}
+                    onChange={(event) =>{ setPassword(event.target.value);setErrors("");}}
+                    required
+                />
+
+                {errors && <p className="error">{errors}</p>}
+
+                <button type="submit" disabled={!isValid || loading}>
+                    {loading ? "Logging in..." : "Login"}
+                </button>
+
+                <p>Don't have an account? <Link to="/register">Register</Link></p>
+            </form>
+        </main>
+    );
+}
+
+export default Login;

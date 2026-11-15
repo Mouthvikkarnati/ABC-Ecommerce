@@ -1,0 +1,5 @@
+CUSTOMER="customer"
+ADMIN="admin"
+SUPPORT="support"
+
+VALID_ROLES = [CUSTOMER, ADMIN, SUPPORT]

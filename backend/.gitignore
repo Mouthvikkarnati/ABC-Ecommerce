@@ -1,0 +1,13 @@
+.venv/
+.env.example
+!.env.example
+token.txt
+__pycache__/
+*.py[cod]
+.env
+*.db
+.pytest_cache/
+logs/
+logs/*.log
+*.log
+
