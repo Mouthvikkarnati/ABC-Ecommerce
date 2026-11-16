@@ -5,10 +5,12 @@ import { loginUser } from "../services/authService";
 import { addCartItem } from "../services/cartService";
 import { getApiError, validEmail } from "../utils/validators";
 import { getRoleHome, getUserRole } from "../utils/roles";
+import { useAppContext } from "../context/AppContext";
 
-function Login({ onLogin }) {
+function Login() {
     const navigate = useNavigate();
     const location = useLocation();
+    const { setToken, isCurrentToken } = useAppContext();
    
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -51,11 +53,10 @@ function Login({ onLogin }) {
             if (!role) throw new Error("Login returned an invalid or unsupported session.");
             authenticated = true;
 
-            localStorage.setItem("access_token", data.access_token);
-            onLogin();
+            setToken(data.access_token);
             if (purchase && role === "customer") {
                 await addCartItem(purchase.productId, purchase.quantity);
-                if (localStorage.getItem("access_token") !== data.access_token) return;
+                if (!isCurrentToken(data.access_token)) return;
                 navigate("/cart", { replace: true });
             } else {
                 navigate(getRoleHome(role), { replace: true });

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getCart, updateCartItem, removeCartItem, clearCart } from "../services/cartService";
+import { updateCartItem, removeCartItem, clearCart } from "../services/cartService";
 import { getProducts } from "../services/productService";
 import { getApiError } from "../utils/validators";
+import { useAppContext } from "../context/AppContext";
 import "../styles/shopping.css";
 
-export default function Cart({ refreshKey = 0, onActionStart }) {
-  const [cart, setCart] = useState(null);
+export default function Cart({ onActionStart }) {
+  const { cart, setCart, refreshCart } = useAppContext();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -14,7 +15,7 @@ export default function Cart({ refreshKey = 0, onActionStart }) {
   const [stockByProduct, setStockByProduct] = useState({});
 
   const loadCart = useCallback(() => {
-    return Promise.all([getCart(), getProducts()]).then(([data, products]) => {
+    return Promise.all([refreshCart(), getProducts()]).then(([data, products]) => {
       setCart(data);
       setQuantities(Object.fromEntries(data.items.map(item => [item.product_id, String(item.quantity)])));
       setStockByProduct(Object.fromEntries(products.map(product => [product.product_id, product.available_quantity])));
@@ -25,9 +26,9 @@ export default function Cart({ refreshKey = 0, onActionStart }) {
       setError(getApiError(err));
       return false;
     }).finally(() => { setLoading(false); });
-  }, []);
+  }, [refreshCart, setCart]);
 
-  useEffect(() => { loadCart(); }, [loadCart, refreshKey]);
+  useEffect(() => { loadCart(); }, [loadCart]);
  
   async function act(operation, success) {
     const notify = onActionStart();

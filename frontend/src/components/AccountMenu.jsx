@@ -1,6 +1,5 @@
 import {startTransition, useState, useEffect, useRef} from "react";
 import { Link , useNavigate } from "react-router-dom";
-import {logoutUser} from "../services/authService";
 import { getRoleHome, STAFF_ROLES } from "../utils/roles";
 
 function AccountMenu({ isAuthenticated, role, onLogout }) {
@@ -22,7 +21,6 @@ function AccountMenu({ isAuthenticated, role, onLogout }) {
 
     const handleLogout =  () => {
         setOpen(false);
-        logoutUser();
         startTransition(() => {
             onLogout();
             navigate("/", { replace: true });

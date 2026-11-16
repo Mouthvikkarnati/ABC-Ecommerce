@@ -8,6 +8,7 @@ import { getProducts } from "./services/productService";
 import { getCategories } from "./services/categoryservice";
 import { getApiError } from "./utils/validators";
 import { getRoleHome, getUserRole, STAFF_ROLES } from "./utils/roles";
+import { useAppContext } from "./context/AppContext";
 import "./styles/auth.css";
 import "./styles/layout.css";
 import "./styles/checkout-links.css";
@@ -27,7 +28,7 @@ const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
 function ShoppingApp() {
   const navigate = useNavigate();
   const { pathname, key: locationKey } = useLocation();
-  const [token, setToken] = useState(() => localStorage.getItem("access_token"));
+  const { token, setToken, isCurrentToken, refreshCart, clearCartState } = useAppContext();
   const role = getUserRole(token);
   const isAuthenticated = Boolean(role);
   const isStaff = STAFF_ROLES.includes(role);
@@ -37,7 +38,6 @@ function ShoppingApp() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [cartRefreshKey, setCartRefreshKey] = useState(0);
   const [catalogRefreshKey, setCatalogRefreshKey] = useState(0);
   const [cartMessage, setCartMessage] = useState(null);
   const notificationAction = useRef(0);
@@ -46,10 +46,10 @@ function ShoppingApp() {
     const action = ++notificationAction.current;
     setCartMessage(null);
     return (text) => {
-      if (action !== notificationAction.current || token !== localStorage.getItem("access_token")) return;
+      if (action !== notificationAction.current || !isCurrentToken(token)) return;
       setCartMessage(text ? { text, locationKey, token } : null);
     };
-  }, [locationKey, token]);
+  }, [isCurrentToken, locationKey, token]);
 
   useEffect(() => {
     return () => {
@@ -97,7 +97,12 @@ function ShoppingApp() {
     }
     try {
       await addCartItem(product.product_id, quantity);
-      setCartRefreshKey(value => value + 1);
+      try {
+        await refreshCart();
+      } catch (err) {
+        notify(getApiError(err, "Product added, but unable to refresh your cart."));
+        return true;
+      }
       notify(`${product.product_name} added to cart.`);
       return true;
     } catch (err) {
@@ -124,16 +129,13 @@ function ShoppingApp() {
         <Routes>
           <Route path="/" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
           <Route path="/products" element={<Navigate to="/" replace />} />
-          <Route path="/login" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Login onLogin={() => {
-            beginNotification();
-            setToken(localStorage.getItem("access_token"));
-          }} />} />
+          <Route path="/login" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Login />} />
           <Route path="/register" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Register />} />
-          <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Cart refreshKey={cartRefreshKey} onActionStart={beginNotification} /></ProtectedRoute>} />
+          <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Cart onActionStart={beginNotification} /></ProtectedRoute>} />
           <Route path="/checkout" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Checkout onOrderPlaced={(message) => {
             beginNotification()(message);
+            clearCartState();
             setCatalogRefreshKey(value => value + 1);
-            setCartRefreshKey(value => value + 1);
           }} /></ProtectedRoute>} />
           <Route path="/products/:productId" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <ProductDetails categories={categories} onAddToCart={handleAddToCart} isAuthenticated={isAuthenticated} />} />
           <Route path="/orders" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Orders /></ProtectedRoute>} />

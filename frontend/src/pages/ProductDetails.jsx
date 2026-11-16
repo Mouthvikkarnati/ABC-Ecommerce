@@ -4,6 +4,7 @@ import { getProduct } from "../services/productService";
 import Loader from "../components/Loader";
 import { getApiError } from "../utils/validators";
 import { formatMoney } from "../utils/formatters";
+import { useAppContext } from "../context/AppContext";
 import "../styles/product-details.css";
 
 export default function ProductDetails({ categories = [], onAddToCart, isAuthenticated }) {
@@ -14,6 +15,7 @@ export default function ProductDetails({ categories = [], onAddToCart, isAuthent
 
 function ProductDetailsContent({ productId, categories, onAddToCart, isAuthenticated }) {
   const navigate = useNavigate();
+  const { token, isCurrentToken } = useAppContext();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,13 +54,13 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
       navigate("/login", { state: { pendingPurchase: { productId: product.product_id, quantity } } });
       return;
     }
-    const purchaseToken = localStorage.getItem("access_token");
+    const purchaseToken = token;
     purchasePending.current = true;
     setAdding(true);
     setBuying(buyNow);
     try {
       const added = await onAddToCart(product, quantity);
-      if (added && buyNow && mounted.current && purchaseToken === localStorage.getItem("access_token")) {
+      if (added && buyNow && mounted.current && isCurrentToken(purchaseToken)) {
         navigate("/cart");
       }
     } finally {

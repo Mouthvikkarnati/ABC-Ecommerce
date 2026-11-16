@@ -1,11 +1,16 @@
 import {useState, useRef, useEffect} from "react";
 import {Link, useNavigate} from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
 
-function Navbar({categories,search,onSearchChange,onCategoryChange,isAuthenticated,}) {
+function Navbar({categories,search,onSearchChange,onCategoryChange,isAuthenticated}) {
     const [showSearch, setShowSearch] = useState(false);
     const [showCategories, setshowCategories] = useState(false);
     const navigate = useNavigate();
     const categoriesRef = useRef(null);
+    const { cart } = useAppContext();
+    const cartItemCount = Array.isArray(cart?.items)
+        ? cart.items.reduce((total, item) => total + Number(item.quantity || 0), 0)
+        : 0;
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -46,7 +51,15 @@ function Navbar({categories,search,onSearchChange,onCategoryChange,isAuthenticat
               </div>
             )}
           </div>
-          <Link to={isAuthenticated ? "/cart" : "/login"} className="nav-cart">🛒 Cart</Link>
+          <Link to={isAuthenticated ? "/cart" : "/login"} className="nav-cart">
+            <span className="cart-icon-wrapper">
+              🛒
+              {isAuthenticated && cartItemCount > 0 && (
+                <span className="cart-badge">{cartItemCount}</span>
+              )}
+            </span>
+            Cart
+          </Link>
         </div>
 
         <div className="nav-right">

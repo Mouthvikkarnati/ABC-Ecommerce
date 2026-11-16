@@ -139,7 +139,6 @@ function StaffDashboard({ role }) {
         <section className="staff-dashboard">
             <div className="dashboard-heading">
                 <div>
-                    <h1>{isAdmin ? "Admin Dashboard" : "Support Dashboard"}</h1>
                     <p>{isAdmin ? "Manage the catalog and review all customer orders." : "View all customer orders. Your access is read-only."}</p>
                 </div>
                 <button type="button" disabled={loading || busy} onClick={() => setRefresh(value => value + 1)}>Refresh</button>
