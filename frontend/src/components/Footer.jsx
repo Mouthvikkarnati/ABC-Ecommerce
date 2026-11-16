@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
+import { getRoleHome, STAFF_ROLES } from "../utils/roles";
 
-function Footer() {
+function Footer({ role }) {
   return (
     <footer className="site-footer">
       <div className="footer-content">
@@ -10,9 +11,16 @@ function Footer() {
         </div>
         <div className="footer-section">
           <h3>Quick Links</h3>
+          {STAFF_ROLES.includes(role) ? (
+            <>
+              <Link to={getRoleHome(role)}>Dashboard</Link>
+              <Link to="/profile">My Profile</Link>
+            </>
+          ) : <>
           <Link to="/">Products</Link>
           <Link to="/cart">Cart</Link>
           <Link to="/orders">My Orders</Link>
+          </>}
         </div>
         <div className="footer-section">
           <h3>Follow Us</h3>

@@ -11,6 +11,52 @@ from app.models.product import Product
 from app.models.category import Category
 from app.schemas.product_schema import ProductCreate, ProductUpdate
 from pydantic import BaseModel
+from app.models import Order, User
+from app.services.auth_service import AuthService
+
+
+@pytest.mark.parametrize("role", ["admin", "support"])
+def test_staff_orders_include_customer_identity(client, db_session, monkeypatch, role):
+    monkeypatch.setattr(
+        "app.services.auth_service.SECRET_KEY",
+        "staff-orders-tests-only-key-not-for-production",
+    )
+    viewer = User(
+        name="Staff Viewer", email="staff@example.com", password="hashed",
+        mobile="9876543210", role=role,
+    )
+    customers = [
+        User(name="Alice Smith", email="alice@example.com", password="private",
+             mobile="9876543211"),
+        User(name="Bob Smith", email="bob@example.com", password="private",
+             mobile="9876543212"),
+    ]
+    db_session.add_all([viewer, *customers])
+    db_session.flush()
+    db_session.add_all([
+        Order(user=customer, payment_method="Card", total_amount=Decimal("12.50"))
+        for customer in customers
+    ])
+    db_session.commit()
+
+    token = AuthService.create_access_token(viewer.user_id, role, viewer.email).access_token
+    response = client.get(
+        "/api/admin/orders",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    assert response.status_code == 200
+    orders = response.json()
+    assert len(orders) == 2
+    for customer in customers:
+        order = next(row for row in orders if row["user_id"] == customer.user_id)
+        assert order["customer_name"] == customer.name
+        assert order["customer_email"] == customer.email
+        assert order["total_amount"] == "12.50"
+        assert set(order) == {
+            "order_id", "user_id", "customer_name", "customer_email",
+            "order_date", "payment_method", "total_amount",
+        }
 
 
 class CategoryCreate(BaseModel):

@@ -1,8 +1,9 @@
-import {useState, useEffect, useRef} from "react";
+import {startTransition, useState, useEffect, useRef} from "react";
 import { Link , useNavigate } from "react-router-dom";
 import {logoutUser} from "../services/authService";
+import { getRoleHome, STAFF_ROLES } from "../utils/roles";
 
-function AccountMenu({ isAuthenticated, onLogout }) {
+function AccountMenu({ isAuthenticated, role, onLogout }) {
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
     const accountRef = useRef(null);
@@ -22,8 +23,10 @@ function AccountMenu({ isAuthenticated, onLogout }) {
     const handleLogout =  () => {
         setOpen(false);
         logoutUser();
-        onLogout();
-        navigate("/", { replace: true });
+        startTransition(() => {
+            onLogout();
+            navigate("/", { replace: true });
+        });
     };
 
     const closeMenu = () => {
@@ -45,7 +48,9 @@ function AccountMenu({ isAuthenticated, onLogout }) {
               {isAuthenticated ? (
                 <>
                   <Link to="/profile" onClick={closeMenu}>My Profile</Link>
-                  <Link to="/orders" onClick={closeMenu}>MyOrders</Link>
+                  {STAFF_ROLES.includes(role) ? (
+                    <Link to={getRoleHome(role)} onClick={closeMenu}>Dashboard</Link>
+                  ) : <Link to="/orders" onClick={closeMenu}>MyOrders</Link>}
                   <button type="button" onClick={handleLogout}>Logout</button>
                 </>
               ) : (

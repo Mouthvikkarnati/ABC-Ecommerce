@@ -25,5 +25,8 @@ export const getApiError = (error, fallback = "Request failed. Please try again.
             typeof item?.msg === "string" && item.msg.trim() ? item.msg : "Invalid input"
         ).join("; ");
     }
+    const message = error?.response?.data?.message;
+    if (typeof message === "string" && message.trim())
+        return message;
     return fallback;
 };

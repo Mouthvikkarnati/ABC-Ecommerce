@@ -5,8 +5,9 @@ import Loader from "./components/Loader";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { addCartItem } from "./services/cartService";
 import { getProducts } from "./services/productService";
-import { getCategories } from "./services/categoryService";
+import { getCategories } from "./services/categoryservice";
 import { getApiError } from "./utils/validators";
+import { getRoleHome, getUserRole, STAFF_ROLES } from "./utils/roles";
 import "./styles/auth.css";
 import "./styles/layout.css";
 import "./styles/checkout-links.css";
@@ -21,12 +22,15 @@ const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const OrderDetails = lazy(() => import("./pages/OrderDetails"));
 const Profile = lazy(() => import("./pages/Profile"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
 
 function ShoppingApp() {
   const navigate = useNavigate();
   const { pathname, key: locationKey } = useLocation();
-  const token = localStorage.getItem("access_token");
-  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(token));
+  const [token, setToken] = useState(() => localStorage.getItem("access_token"));
+  const role = getUserRole(token);
+  const isAuthenticated = Boolean(role);
+  const isStaff = STAFF_ROLES.includes(role);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -61,6 +65,7 @@ function ShoppingApp() {
   }, [cartMessage]);
 
   useEffect(() => {
+    if (isStaff) return;
     let active = true;
     async function loadData() {
       try {
@@ -78,7 +83,7 @@ function ShoppingApp() {
     }
     loadData();
     return () => { active = false; };
-  }, [catalogRefreshKey, pathname]);
+  }, [catalogRefreshKey, pathname, isStaff]);
 
   const handleAddToCart = async (product, quantity = 1) => {
     if (!isAuthenticated) {
@@ -104,9 +109,10 @@ function ShoppingApp() {
   return (
     <MainLayout
       isAuthenticated={isAuthenticated}
+      role={role}
       onLogout={() => {
         beginNotification();
-        setIsAuthenticated(false);
+        setToken(null);
       }}
       categories={categories}
       search={search}
@@ -116,23 +122,30 @@ function ShoppingApp() {
       {cartMessage?.locationKey === locationKey && cartMessage.token === token && <p role="status" style={{ margin: "0 0 12px", color: "#374151" }}>{cartMessage.text}</p>}
       <Suspense fallback={<Loader label="Loading page..." />}>
         <Routes>
-          <Route path="/" element={<Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
+          <Route path="/" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
           <Route path="/products" element={<Navigate to="/" replace />} />
-          <Route path="/login" element={<Login onLogin={() => {
+          <Route path="/login" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Login onLogin={() => {
             beginNotification();
-            setIsAuthenticated(true);
+            setToken(localStorage.getItem("access_token"));
           }} />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Cart refreshKey={cartRefreshKey} onActionStart={beginNotification} /></ProtectedRoute>} />
-          <Route path="/checkout" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Checkout onOrderPlaced={(message) => {
+          <Route path="/register" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Register />} />
+          <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Cart refreshKey={cartRefreshKey} onActionStart={beginNotification} /></ProtectedRoute>} />
+          <Route path="/checkout" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Checkout onOrderPlaced={(message) => {
             beginNotification()(message);
             setCatalogRefreshKey(value => value + 1);
             setCartRefreshKey(value => value + 1);
           }} /></ProtectedRoute>} />
-          <Route path="/products/:productId" element={<ProductDetails categories={categories} onAddToCart={handleAddToCart} isAuthenticated={isAuthenticated} />} />
-          <Route path="/orders" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Orders /></ProtectedRoute>} />
-          <Route path="/orders/:orderId" element={<ProtectedRoute isAuthenticated={isAuthenticated}><OrderDetails /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Profile /></ProtectedRoute>} />
+          <Route path="/products/:productId" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <ProductDetails categories={categories} onAddToCart={handleAddToCart} isAuthenticated={isAuthenticated} />} />
+          <Route path="/orders" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Orders /></ProtectedRoute>} />
+          <Route path="/orders/:orderId" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><OrderDetails /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={["customer", ...STAFF_ROLES]}><Profile /></ProtectedRoute>} />
+          {STAFF_ROLES.map(staffRole => (
+            <Route key={staffRole} path={`/${staffRole}`} element={
+              <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[staffRole]}>
+                <StaffDashboard key={token} role={role} />
+              </ProtectedRoute>
+            } />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

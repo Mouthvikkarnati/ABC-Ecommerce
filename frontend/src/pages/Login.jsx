@@ -4,6 +4,7 @@ import { Link, useNavigate,useLocation } from "react-router-dom";
 import { loginUser } from "../services/authService";
 import { addCartItem } from "../services/cartService";
 import { getApiError, validEmail } from "../utils/validators";
+import { getRoleHome, getUserRole } from "../utils/roles";
 
 function Login({ onLogin }) {
     const navigate = useNavigate();
@@ -46,16 +47,18 @@ function Login({ onLogin }) {
         let authenticated = false;
         try {
             const data = await loginUser(email.trim(), password);
+            const role = getUserRole(data.access_token);
+            if (!role) throw new Error("Login returned an invalid or unsupported session.");
             authenticated = true;
 
             localStorage.setItem("access_token", data.access_token);
             onLogin();
-            if (purchase) {
+            if (purchase && role === "customer") {
                 await addCartItem(purchase.productId, purchase.quantity);
                 if (localStorage.getItem("access_token") !== data.access_token) return;
                 navigate("/cart", { replace: true });
             } else {
-                navigate("/products", { replace: true });
+                navigate(getRoleHome(role), { replace: true });
             }
         } catch (err) {
             const message = err.response?.data?.message;

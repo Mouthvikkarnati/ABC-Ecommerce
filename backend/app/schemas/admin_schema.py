@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict
+from pydantic import AliasPath, BaseModel, ConfigDict, Field
 
 
 class AdminOrderResponse(BaseModel):
@@ -8,6 +8,8 @@ class AdminOrderResponse(BaseModel):
 
     order_id: int
     user_id: int
+    customer_name: str = Field(validation_alias=AliasPath("user", "name"))
+    customer_email: str = Field(validation_alias=AliasPath("user", "email"))
     order_date: datetime
     payment_method: str
     total_amount: Decimal

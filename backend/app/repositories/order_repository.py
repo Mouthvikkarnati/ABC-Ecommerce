@@ -1,7 +1,7 @@
 """Database operations for orders and order details."""
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.order import Order, OrderDetail
 
@@ -38,5 +38,9 @@ class OrderRepository:
 
     def get_all_orders(self):
         """Return all orders from newest to oldest."""
-        query = select(Order).order_by(Order.order_date.desc(), Order.order_id.desc())
+        query = (
+            select(Order)
+            .options(joinedload(Order.user))
+            .order_by(Order.order_date.desc(), Order.order_id.desc())
+        )
         return list(self.db.scalars(query).all())

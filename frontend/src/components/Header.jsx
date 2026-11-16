@@ -4,7 +4,7 @@ import { getMyProfile } from "../services/userService";
 import { getApiError } from "../utils/validators";
 import AccountMenu from "./AccountMenu";
 
-function Header({ isAuthenticated, onLogout }) {
+function Header({ isAuthenticated, role, onLogout }) {
     const [profileResult, setProfileResult] = useState(null);
     const token = localStorage.getItem("access_token");
 
@@ -30,7 +30,7 @@ function Header({ isAuthenticated, onLogout }) {
                     {isAuthenticated ? `Welcome${currentProfile?.name ? `, ${currentProfile.name}` : ""}` : "Welcome, Guest"}
                 </span>
                 {currentProfile?.error && <span className="header-profile-error" role="status">{currentProfile.error}</span>}
-                <AccountMenu isAuthenticated={isAuthenticated} onLogout={onLogout} />
+                <AccountMenu isAuthenticated={isAuthenticated} role={role} onLogout={onLogout} />
             </div>
         </header>
     );

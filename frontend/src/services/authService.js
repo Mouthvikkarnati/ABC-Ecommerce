@@ -13,3 +13,7 @@ export const loginUser = async(email, password) => {
         }
     })).data;
 };
+
+export const logoutUser = () => {
+    localStorage.removeItem("access_token");
+};
