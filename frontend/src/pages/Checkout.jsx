@@ -91,7 +91,7 @@ export default function Checkout({ onOrderPlaced }) {
   return <section className="shopping-page checkout-page">
     <h1>Checkout</h1><p><Link to="/cart">← Back to Cart</Link></p>
     {error && <p className="shopping-error" role="alert">{error}</p>}
-    {result?.message && <p role="status">{result.message}</p>}
+    {!error && result?.message && <p role="status">{result.message}</p>}
     {!cart ? null : !cart.items.length && !checkout ? <p>Your cart is empty.</p> : <>
       <h2>Order summary</h2>
       <div className="shopping-table-wrap"><table className="shopping-table"><thead><tr><th>Product</th><th>Quantity</th><th>Subtotal</th></tr></thead>

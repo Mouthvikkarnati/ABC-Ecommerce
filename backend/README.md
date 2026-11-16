@@ -74,6 +74,11 @@ that field. Apply database migrations with `python -m alembic upgrade head`.
 
 ## Payment Flow
 
+Login returns HTTP 401 with `message: "Wrong password."` for an existing account
+with an incorrect password, or `message: "User does not exist. Please register."`
+for an unknown email. These distinct messages reveal whether an email is registered.
+The login screen uses a generic request-failed message for other login failures.
+
 1. Register and log in at port 8000, then authorize the checkout Swagger page with the returned bearer token.
 2. Add a catalog product to the cart using `POST /api/cart/items`:
 

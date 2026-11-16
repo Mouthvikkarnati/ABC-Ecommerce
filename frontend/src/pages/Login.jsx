@@ -42,8 +42,10 @@ function Login({ onLogin }) {
         setWelcomeMessage("");
         setLoading(true);
         setErrors("");
+        let authenticated = false;
         try {
             const data = await loginUser(email.trim(), password);
+            authenticated = true;
 
             localStorage.setItem("access_token", data.access_token);
             onLogin();
@@ -55,7 +57,11 @@ function Login({ onLogin }) {
                 navigate("/products", { replace: true });
             }
         } catch (err) {
-            setErrors(getApiError(err));
+            const message = err.response?.data?.message;
+            const credentialError = err.response?.status === 401 &&
+                (message === "Wrong password." || message === "User does not exist. Please register.");
+            setErrors(authenticated ? getApiError(err) :
+                credentialError ? message : "Request failed. Please try again.");
         } finally {
             submitting.current = false;
             setLoading(false);

@@ -51,9 +51,14 @@ class UserService:
         """Authenticate an account using its email and password."""
         email = str(data.email).lower()
         user = self.repo.get_by_email(email)
-        if not user or not password_hash.verify(data.password, user.password):
+        if not user:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid email or password"
+                detail="User does not exist. Please register."
+            )
+        if not password_hash.verify(data.password, user.password):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Wrong password."
             )
         return user

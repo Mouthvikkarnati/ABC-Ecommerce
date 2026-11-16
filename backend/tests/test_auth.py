@@ -6,10 +6,34 @@ import os
 import jwt
 import pytest
 from fastapi import HTTPException
+from unittest.mock import patch
 
 from app.models import User
 
 TEST_JWT_SECRET = "tests-only-signing-key-not-for-production"
+
+
+@pytest.mark.parametrize(
+    ("user_exists", "expected_message"),
+    [
+        (True, "Wrong password."),
+        (False, "User does not exist. Please register."),
+    ],
+)
+def test_login_reports_credential_failure(client, user_exists, expected_message):
+    user = User(email="customer@example.com", password="hashed-password") if user_exists else None
+    with (
+        patch("app.services.user_service.UserRepository.get_by_email", return_value=user),
+        patch("app.services.user_service.password_hash.verify", return_value=False),
+    ):
+        response = client.post(
+            "/api/auth/login",
+            data={"username": "customer@example.com", "password": "WrongPassword"},
+        )
+
+    assert response.status_code == 401
+    assert response.json()["message"] == expected_message
+    assert "access_token" not in response.json()
 
 
 def test_login_protects_cart_and_rejects_missing_or_expired_tokens(client):
