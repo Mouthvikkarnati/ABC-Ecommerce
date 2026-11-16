@@ -3,15 +3,11 @@ import {Link, useNavigate} from "react-router-dom";
 import {registerUser} from "../services/authService";
 import {validName, validEmail, validPassword, validMobile,getApiError} from "../utils/validators";
 
+const initialForm = { name: "", email: "", mobile: "", password: "" };
+
 function Register() {
     const navigate = useNavigate();
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        mobile: "",
-        password: ""
-        
-    });
+    const [form, setForm] = useState(initialForm);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -30,6 +26,11 @@ function Register() {
 
         setError("");
         
+    };
+
+    const handleReset = () => {
+        setForm(initialForm);
+        setError("");
     };
 
     const handleSubmit = async (event) => {
@@ -107,9 +108,14 @@ function Register() {
                     <small> Password must be at least 8 characters with uppercase,lowercase,number and special character.</small>
                 )}
                 {error && <p className="error">{error}</p>}
-                <button type="submit" disabled={!isValid || loading}>
-                    {loading ? "Registering..." : "Register"}
-                </button>
+                <div className="auth-actions">
+                    <button type="submit" disabled={!isValid || loading}>
+                        {loading ? "Registering..." : "Register"}
+                    </button>
+                    <button type="button" className="auth-reset" onClick={handleReset} disabled={loading}>
+                        Reset
+                    </button>
+                </div>
 
                 <p>Already have an account? <Link to="/login">Log in</Link>
                 </p>

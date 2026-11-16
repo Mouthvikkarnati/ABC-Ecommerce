@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getMyOrders } from "../services/orderService";
 import Loader from "../components/Loader";
+import { getApiError } from "../utils/validators";
+import { formatDateTime, formatMoney } from "../utils/formatters";
+import OrderItemsTable from "../components/OrderItemsTable";
 import "../styles/shopping.css";
 import "../styles/order-details.css";
 
-const money = (value) => `$${Number(value ?? 0).toFixed(2)}`;
-const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
 const shortDate = (value) => value ? new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
 function BillingAddress({ address }) {
@@ -37,7 +38,7 @@ function OrderDetailsContent({ orderId }) {
         if (active) setOrder((Array.isArray(data) ? data : []).find((item) => String(item.order_id) === String(orderId)) ?? null);
       })
       .catch((err) => {
-        if (active) setError(typeof err.response?.data?.detail === "string" ? err.response.data.detail : "Unable to load order.");
+        if (active) setError(getApiError(err, "Unable to load order."));
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -54,7 +55,7 @@ function OrderDetailsContent({ orderId }) {
         <h1>Order #{order.order_id}</h1>
         <span>{shortDate(order.order_date)}</span>
       </header>
-      <p className="order-placed">Placed: {dateText(order.order_date)}</p>
+      <p className="order-placed">Placed: {formatDateTime(order.order_date)}</p>
 
       <section className="order-detail-section">
         <h2>Payment details</h2>
@@ -70,20 +71,8 @@ function OrderDetailsContent({ orderId }) {
 
       <section className="order-detail-section">
         <h2>Order items</h2>
-        <div className="shopping-table-wrap">
-          <table className="shopping-table order-detail-table">
-            <thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Subtotal</th></tr></thead>
-            <tbody>
-              {(order.items || []).map((item, index) => <tr key={item.order_detail_id ?? index}>
-                <td>{item.product_name}</td>
-                <td>{item.quantity}</td>
-                <td>{money(item.price)}</td>
-                <td>{money(item.sub_total)}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
-        <p className="order-detail-total">Total: {money(order.total_amount)}</p>
+        <OrderItemsTable items={order.items} className="shopping-table order-detail-table" />
+        <p className="order-detail-total">Total: {formatMoney(order.total_amount)}</p>
       </section>
     </article>
   </section>;

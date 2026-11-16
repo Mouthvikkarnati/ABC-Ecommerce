@@ -1,7 +1,6 @@
 import api from "./api";
 
-export const getProducts = async () => {
-    const response = await api.get("/api/products");
-    return response.data;
-};
+export const getProducts = async () => (await api.get("/api/products")).data;
+export const getProduct = async (productId) =>
+    (await api.get(`/api/products/${encodeURIComponent(productId)}`)).data;
 

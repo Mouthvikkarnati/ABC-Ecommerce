@@ -3,11 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { getCart } from "../services/cartService";
 import { startCheckout, processPayment } from "../services/paymentService";
 import Loader from "../components/Loader";
+import { getApiError } from "../utils/validators";
 import "../styles/checkout.css";
-const getError = err => {
-  const detail = err.response?.data?.detail;
-  return typeof detail === "string" ? detail : "Request failed. Please try again.";
-};
 const initialCard = { card_number: "", expiry_month: "", expiry_year: "", cvv: "", cardholder_name: "" };
 const initialAddress = { name: "", line1: "", city: "", postal_code: "", country: "US" };
 export default function Checkout({ onOrderPlaced }) {
@@ -21,6 +18,7 @@ export default function Checkout({ onOrderPlaced }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [isFormValid, setIsFormValid] = useState(false);
+  const updateField = (setter, event) => setter(current => ({ ...current, [event.target.name]: event.target.value }));
   useEffect(() => {
     let active = true;
     getCart().then(data => {
@@ -41,7 +39,7 @@ export default function Checkout({ onOrderPlaced }) {
         setCheckout(restored);
       }
     })
-      .catch(err => { if (active) setError(getError(err)); })
+      .catch(err => { if (active) setError(getApiError(err)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -52,7 +50,7 @@ export default function Checkout({ onOrderPlaced }) {
       sessionStorage.setItem(`abc-checkout:${cart.user_id}`, JSON.stringify(prepared));
       setCheckout(prepared);
     }
-    catch (err) { setError(getError(err)); }
+    catch (err) { setError(getApiError(err)); }
     finally { setBusy(false); }
   }
   async function pay(event) {
@@ -84,12 +82,12 @@ export default function Checkout({ onOrderPlaced }) {
       } else if (!response.success) {
         setError(response.message || "Payment was not successful.");
       }
-    } catch (err) { setError(getError(err)); }
+    } catch (err) { setError(getApiError(err)); }
     finally { setBusy(false); }
   }
   if (loading) return <Loader label="Loading checkout..." />;
   return <section className="shopping-page checkout-page">
-    <h1>Checkout</h1><p><Link to="/cart">← Back to Cart</Link></p>
+    <h1>Checkout</h1><p className="checkout-back-link"><Link to="/cart">← Back to Cart</Link></p>
     {error && <p className="shopping-error" role="alert">{error}</p>}
     {!error && result?.message && <p role="status">{result.message}</p>}
     {!cart ? null : !cart.items.length && !checkout ? <p>Your cart is empty.</p> : <>
@@ -106,14 +104,14 @@ export default function Checkout({ onOrderPlaced }) {
         <p className="shopping-hint">Use simulator test card details only. Do not enter a real payment card. The FastAPI server contacts the separate payment simulator.</p>
         <form className="checkout-form" onSubmit={pay} onChange={event => setIsFormValid(event.currentTarget.checkValidity())}>
           <fieldset disabled={busy || Boolean(result?.success)}><legend>Card details (simulator)</legend>
-            <label>Cardholder name<input required maxLength="100" autoComplete="off" value={card.cardholder_name} onChange={e => setCard(c => ({...c, cardholder_name:e.target.value}))} /></label>
-            <label>Card number<input required inputMode="numeric" pattern="[0-9]{13,19}" minLength="13" maxLength="19" autoComplete="off" value={card.card_number} onChange={e => setCard(c => ({...c, card_number:e.target.value}))} /></label>
-            <div className="checkout-fields"><label>Expiry month<input required type="number" min="1" max="12" value={card.expiry_month} onChange={e => setCard(c => ({...c, expiry_month:e.target.value}))} /></label>
-            <label>Expiry year<input required type="number" min="2026" max="2100" value={card.expiry_year} onChange={e => setCard(c => ({...c, expiry_year:e.target.value}))} /></label>
-            <label>CVV<input required type="password" inputMode="numeric" pattern="[0-9]{3}" maxLength="3" autoComplete="off" value={card.cvv} onChange={e => setCard(c => ({...c, cvv:e.target.value}))} /></label></div>
+            <label>Cardholder name<input name="cardholder_name" required maxLength="100" autoComplete="off" value={card.cardholder_name} onChange={e => updateField(setCard, e)} /></label>
+            <label>Card number<input name="card_number" required inputMode="numeric" pattern="[0-9]{13,19}" minLength="13" maxLength="19" autoComplete="off" value={card.card_number} onChange={e => updateField(setCard, e)} /></label>
+            <div className="checkout-fields"><label>Expiry month<input name="expiry_month" required type="number" min="1" max="12" value={card.expiry_month} onChange={e => updateField(setCard, e)} /></label>
+            <label>Expiry year<input name="expiry_year" required type="number" min="2026" max="2100" value={card.expiry_year} onChange={e => updateField(setCard, e)} /></label>
+            <label>CVV<input name="cvv" required type="password" inputMode="numeric" pattern="[0-9]{3}" maxLength="3" autoComplete="off" value={card.cvv} onChange={e => updateField(setCard, e)} /></label></div>
           </fieldset>
           <fieldset disabled={busy || Boolean(result?.success)}><legend>Billing address</legend>
-            {[["name","Full name"],["line1","Address line 1"],["city","City"],["postal_code","Postal code"],["country","Country code (2 letters)"]].map(([key,label]) => <label key={key}>{label}<input required maxLength={key === "country" ? 2 : undefined} value={address[key]} onChange={e => setAddress(a => ({...a,[key]:e.target.value}))} /></label>)}
+            {[["name","Full name"],["line1","Address line 1"],["city","City"],["postal_code","Postal code"],["country","Country code (2 letters)"]].map(([key,label]) => <label key={key}>{label}<input name={key} required maxLength={key === "country" ? 2 : undefined} value={address[key]} onChange={e => updateField(setAddress, e)} /></label>)}
           </fieldset>
           <button type="submit" disabled={!isFormValid || busy || Boolean(result?.success)}>{busy ? "Processing payment..." : "Pay and Place Order"}</button>
         </form>

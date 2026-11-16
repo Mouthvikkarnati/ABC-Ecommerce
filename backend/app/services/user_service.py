@@ -61,4 +61,9 @@ class UserService:
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Wrong password."
             )
+        if not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Inactive user."
+            )
         return user

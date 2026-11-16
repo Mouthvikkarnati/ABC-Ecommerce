@@ -1,7 +1,4 @@
 import {Link,useNavigate} from "react-router-dom";
-//alternateway:function ProductCard(props) {
-            //    const product = props.product;
-            //    const onAddToCart = props.onAddToCart;}
 function ProductCard({ product, onAddToCart }) {
     const quantity = Number(product.available_quantity ?? 0);
     const inStock = quantity > 0;

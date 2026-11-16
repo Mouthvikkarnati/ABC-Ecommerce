@@ -1,6 +1,3 @@
 import api from "./api";
 
-export const getCategories = async () => {
-    const response = await api.get("/api/categories");
-    return response.data;
-};
+export const getCategories = async () => (await api.get("/api/categories")).data;

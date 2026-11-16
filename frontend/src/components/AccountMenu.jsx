@@ -1,19 +1,11 @@
-import {useState, useEffect,useRef} from "react";
+import {useState, useEffect, useRef} from "react";
 import { Link , useNavigate } from "react-router-dom";
 import {logoutUser} from "../services/authService";
-import Loader from "./Loader";
 
 function AccountMenu({ isAuthenticated, onLogout }) {
     const [open, setOpen] = useState(false);
-    const [loggingOut, setLoggingOut] = useState(false);
     const navigate = useNavigate();
     const accountRef = useRef(null);
-
-    useEffect(() => {
-        if (!loggingOut) return;
-        const timer = setTimeout(() => setLoggingOut(false), 800);
-        return () => clearTimeout(timer);
-    }, [loggingOut]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -29,7 +21,6 @@ function AccountMenu({ isAuthenticated, onLogout }) {
 
     const handleLogout =  () => {
         setOpen(false);
-        setLoggingOut(true);
         logoutUser();
         onLogout();
         navigate("/", { replace: true });
@@ -41,7 +32,6 @@ function AccountMenu({ isAuthenticated, onLogout }) {
 
     return (
         <div className="account-menu" ref={accountRef}>
-          {loggingOut ? <Loader label="Logging out..." /> : (
             <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Account menu">
             <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="12" r="10"/>
@@ -50,11 +40,11 @@ function AccountMenu({ isAuthenticated, onLogout }) {
             </svg>
             <span>Account </span>
           </button>
-          )}
-          {open && !loggingOut && (
+          {open && (
             <div className="account-dropdown">
               {isAuthenticated ? (
                 <>
+                  <Link to="/profile" onClick={closeMenu}>My Profile</Link>
                   <Link to="/orders" onClick={closeMenu}>MyOrders</Link>
                   <button type="button" onClick={handleLogout}>Logout</button>
                 </>

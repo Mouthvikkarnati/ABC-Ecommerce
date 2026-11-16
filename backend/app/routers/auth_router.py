@@ -26,4 +26,8 @@ def login(
     login_data=UserLogin(email=form_data.username, password=form_data.password)
     user = UserService(db).login(login_data)
     
-    return AuthService.create_access_token(user_id=user.user_id, role=user.role)
+    return AuthService.create_access_token(
+        user_id=user.user_id,
+        role=user.role,
+        email=user.email,
+    )

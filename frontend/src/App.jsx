@@ -6,9 +6,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { addCartItem } from "./services/cartService";
 import { getProducts } from "./services/productService";
 import { getCategories } from "./services/categoryService";
+import { getApiError } from "./utils/validators";
 import "./styles/auth.css";
 import "./styles/layout.css";
-import "./styles/checkout.css";
 import "./styles/checkout-links.css";
 
 const Home = lazy(() => import("./pages/Home"));
@@ -19,13 +19,14 @@ const Orders = lazy(() => import("./pages/Orders"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const OrderDetails = lazy(() => import("./pages/OrderDetails"));
+const Profile = lazy(() => import("./pages/Profile"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function ShoppingApp() {
   const navigate = useNavigate();
   const { pathname, key: locationKey } = useLocation();
   const token = localStorage.getItem("access_token");
-  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(localStorage.getItem("access_token")));
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(token));
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -70,10 +71,7 @@ function ShoppingApp() {
         setProducts(Array.isArray(productData) ? productData : productData.items || productData.products || []);
         setCategories(Array.isArray(categoryData) ? categoryData : categoryData.items || categoryData.categories || []);
       } catch (err) {
-        if (active) {
-          const detail = err.response?.data?.detail;
-          setError(typeof detail === "string" ? detail : "Unable to load products or categories.");
-        }
+        if (active) setError(getApiError(err, "Unable to load products or categories."));
       } finally {
         if (active) setLoading(false);
       }
@@ -98,8 +96,7 @@ function ShoppingApp() {
       notify(`${product.product_name} added to cart.`);
       return true;
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      notify(typeof detail === "string" ? detail : "Unable to add product to cart.");
+      notify(getApiError(err, "Unable to add product to cart."));
       return false;
     }
   };
@@ -135,6 +132,7 @@ function ShoppingApp() {
           <Route path="/products/:productId" element={<ProductDetails categories={categories} onAddToCart={handleAddToCart} isAuthenticated={isAuthenticated} />} />
           <Route path="/orders" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Orders /></ProtectedRoute>} />
           <Route path="/orders/:orderId" element={<ProtectedRoute isAuthenticated={isAuthenticated}><OrderDetails /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Profile /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

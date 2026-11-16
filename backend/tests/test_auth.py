@@ -61,6 +61,8 @@ def test_login_protects_cart_and_rejects_missing_or_expired_tokens(client):
     )
     assert login.status_code == 200
     token = login.json()["access_token"]
+    token_payload = jwt.decode(token, TEST_JWT_SECRET, algorithms=["HS256"])
+    assert token_payload["email"] == "auth-test@example.com"
     assert client.get(
         "/api/cart",
         headers={"Authorization": f"Bearer {token}"},
@@ -81,6 +83,38 @@ def test_login_protects_cart_and_rejects_missing_or_expired_tokens(client):
     )
     assert expired_response.status_code == 401
     assert expired_response.json()["message"] == "Invalid token"
+
+
+def test_inactive_user_cannot_log_in_or_use_existing_token(client, db_session):
+    registration = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Inactive User",
+            "email": "inactive@example.com",
+            "password": "GoodPass@123",
+            "mobile": "9876543210",
+        },
+    )
+    assert registration.status_code == 201
+    login = client.post(
+        "/api/auth/login",
+        data={"username": "inactive@example.com", "password": "GoodPass@123"},
+    )
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+
+    user = db_session.get(User, registration.json()["user_id"])
+    user.is_active = False
+    db_session.commit()
+
+    assert client.get(
+        "/api/users/me",
+        headers={"Authorization": f"Bearer {token}"},
+    ).status_code == 401
+    assert client.post(
+        "/api/auth/login",
+        data={"username": "inactive@example.com", "password": "GoodPass@123"},
+    ).status_code == 401
 
 
 def test_user_roles_are_stored_correctly(db_session):

@@ -14,7 +14,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES","10"))
 
 class AuthService:
     @staticmethod
-    def create_access_token(user_id: int, role: str) -> TokenResponse:
+    def create_access_token(user_id: int, role: str, email: str) -> TokenResponse:
 
         if not SECRET_KEY:
             raise RuntimeError("SECRET_KEY is not set")
@@ -22,6 +22,7 @@ class AuthService:
         expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
         payload = {
             "sub": str(user_id),
+            "email": email,
             "role": role,
             "exp": expire
         }

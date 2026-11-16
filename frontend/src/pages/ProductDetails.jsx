@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import api from "../services/api";
+import { getProduct } from "../services/productService";
 import Loader from "../components/Loader";
+import { getApiError } from "../utils/validators";
+import { formatMoney } from "../utils/formatters";
 import "../styles/product-details.css";
-
-const money = (value) => `$${Number(value ?? 0).toFixed(2)}`;
 
 export default function ProductDetails({ categories = [], onAddToCart, isAuthenticated }) {
   const { productId } = useParams();
@@ -27,11 +27,10 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
   useEffect(() => {
     let active = true;
     mounted.current = true;
-    api.get(`/api/products/${encodeURIComponent(productId)}`)
-      .then(({ data }) => { if (active) setProduct(data); })
+    getProduct(productId)
+      .then((data) => { if (active) setProduct(data); })
       .catch((err) => {
-        if (active) setError(typeof err.response?.data?.detail === "string"
-          ? err.response.data.detail : "Unable to load this product.");
+        if (active) setError(getApiError(err, "Unable to load this product."));
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; mounted.current = false; };
@@ -91,7 +90,7 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
             <span className="product-detail-category">{category?.category_name || `Category #${product.category_id}`}</span>
             <h1>{product.product_name}</h1>
             <p className="product-detail-description">{product.description || "No description available."}</p>
-            <div className="product-detail-price">{money(product.price)}</div>
+            <div className="product-detail-price">{formatMoney(product.price)}</div>
             <p className={inStock ? "product-detail-stock available" : "product-detail-stock unavailable"}>
               {inStock ? "● In Stock" : "● Out of Stock"}
             </p>

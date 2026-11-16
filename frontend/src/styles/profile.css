@@ -1,0 +1,9 @@
+.profile-page { max-width: 760px; }
+.profile-card { padding: 24px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; text-align: left; }
+.profile-details { margin: 0; }
+.profile-details > div { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e5e7eb; }
+.profile-details > div:last-child { border-bottom: 0; }
+.profile-details dt { font-weight: 600; }
+.profile-details dd { margin: 0; overflow-wrap: anywhere; }
+.profile-role { text-transform: capitalize; }
+@media (max-width: 480px) { .profile-details > div { grid-template-columns: 1fr; gap: 4px; } }

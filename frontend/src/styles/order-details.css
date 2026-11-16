@@ -11,8 +11,6 @@
 .order-detail-section h2 { margin: 0 0 20px; font-size: 24px; }
 .order-detail-section p { margin: 10px 0; overflow-wrap: anywhere; }
 .order-address { font-style: normal; line-height: 1.65; }
-.order-detail-table { width: 100%; }
-.order-detail-table th:first-child, .order-detail-table td:first-child { text-align: left; }
 .order-detail-table th:nth-child(2), .order-detail-table td:nth-child(2) { text-align: center; }
 .order-detail-table th:last-child, .order-detail-table td:last-child { text-align: right; }
 .order-detail-total { text-align: right; font-size: 24px; font-weight: 700; margin-top: 22px !important; }

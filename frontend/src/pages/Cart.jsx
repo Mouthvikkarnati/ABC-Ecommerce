@@ -2,12 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCart, updateCartItem, removeCartItem, clearCart } from "../services/cartService";
 import { getProducts } from "../services/productService";
+import { getApiError } from "../utils/validators";
 import "../styles/shopping.css";
-
-function messageFrom(error) {
-  const detail = error.response?.data?.detail;
-  return typeof detail === "string" ? detail : "Request failed. Please try again.";
-}
 
 export default function Cart({ refreshKey = 0, onActionStart }) {
   const [cart, setCart] = useState(null);
@@ -26,7 +22,7 @@ export default function Cart({ refreshKey = 0, onActionStart }) {
       return true;
     }).catch(err => {
       setCart(null);
-      setError(messageFrom(err));
+      setError(getApiError(err));
       return false;
     }).finally(() => { setLoading(false); });
   }, []);
@@ -40,7 +36,7 @@ export default function Cart({ refreshKey = 0, onActionStart }) {
       await operation();
       setLoading(true);
       if (await loadCart()) notify(success);
-    } catch (err) { setError(messageFrom(err)); }
+    } catch (err) { setError(getApiError(err)); }
     finally { setBusy(false); }
   }
 

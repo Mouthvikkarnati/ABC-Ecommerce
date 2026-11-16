@@ -2,7 +2,7 @@
 
 # Declarative models expose data through mapped attributes rather than methods.
 # pylint: disable=too-few-public-methods
-from sqlalchemy import String
+from sqlalchemy import Boolean, String, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -22,6 +22,7 @@ class User(Base):
     mobile: Mapped[str] = mapped_column(String(10), nullable=False)
 
     role: Mapped[str] = mapped_column(String(20),default="customer",server_default="customer", nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
 
     cart_items = relationship(
         "CartItem", back_populates="user",

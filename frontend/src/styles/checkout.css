@@ -1,15 +1,12 @@
 .checkout-page { max-width: 960px; margin: 0 auto; }
-.checkout-page h1, .detail-page h1 { margin-bottom: 16px; }
-.checkout-page button, .detail-page button { background: #ea580c; border: 0; border-radius: 6px; color: white; padding: 11px 18px; cursor: pointer; }
-.checkout-page button:disabled, .detail-page button:disabled { opacity: .55; cursor: not-allowed; }
+.checkout-page h1 { margin-bottom: 16px; }
+.checkout-back-link { text-align: left; }
+.checkout-page button { background: #ea580c; border: 0; border-radius: 6px; color: white; padding: 11px 18px; cursor: pointer; }
+.checkout-page button:disabled { opacity: .55; cursor: not-allowed; }
 .checkout-form { max-width: 680px; margin-top: 24px; display: grid; gap: 18px; }
 .checkout-form fieldset { display: grid; gap: 12px; border: 1px solid #d1d5db; border-radius: 8px; padding: 18px; }
 .checkout-form legend { font-weight: 700; padding: 0 6px; }
 .checkout-form label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
 .checkout-form input { width: 100%; border: 1px solid #9ca3af; border-radius: 5px; padding: 10px; }
 .checkout-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.shopping-loader { display: flex; gap: 10px; align-items: center; padding: 24px 0; }
-.shopping-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #ddd; border-top-color: #ea580c; border-radius: 50%; animation: shopping-spin .7s linear infinite; }
-@keyframes shopping-spin { to { transform: rotate(360deg); } }
-.detail-price { font-weight: 700; font-size: 24px; color: #ea580c; }
 @media (max-width: 560px) { .checkout-fields { grid-template-columns: 1fr; } }

@@ -14,7 +14,7 @@ export const validPassword = (password) =>
 export const validMobile = (mobile) =>
     /^[6-9][0-9]{9}$/.test(mobile.trim());
 
-export const getApiError = (error) => {
+export const getApiError = (error, fallback = "Request failed. Please try again.") => {
     const detail = error?.response?.data?.detail;
 
     if (typeof detail === "string" && detail.trim())
@@ -25,5 +25,5 @@ export const getApiError = (error) => {
             typeof item?.msg === "string" && item.msg.trim() ? item.msg : "Invalid input"
         ).join("; ");
     }
-    return "Request failed. Please try again.";
+    return fallback;
 };

@@ -11,6 +11,7 @@ function Login({ onLogin }) {
    
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [errors, setErrors] = useState("");
     const [loading, setLoading] = useState(false);
     const [welcomeMessage, setWelcomeMessage] = useState(() => location.state?.message || "");
@@ -92,9 +93,11 @@ function Login({ onLogin }) {
                 <label htmlFor="login-password">Password</label>
                 <input
                     id="login-password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(event) =>{ setPassword(event.target.value);setErrors("");}}
+                    onMouseEnter={() => setShowPassword(true)}
+                    onMouseLeave={() => setShowPassword(false)}
                     required
                 />
 

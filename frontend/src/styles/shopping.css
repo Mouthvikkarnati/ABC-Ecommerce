@@ -11,14 +11,12 @@
 .quantity-control input { width: 72px; padding: 8px; border: 1px solid #9ca3af; border-radius: 4px; }
 .shopping-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 22px; }
 .shopping-error { color: #b91c1c; }
-.shopping-success { color: #15803d; }
 .shopping-hint { color: #6b7280; }
 .orders-list { display: grid; gap: 18px; }
 .order-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
 .order-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .order-heading h2 { margin: 0; font-size: 19px; }
 .order-heading p { margin: 8px 0; color: #6b7280; }
-.order-card > p { overflow-wrap: anywhere; }
 .order-card .shopping-table-wrap { margin-top: 16px; }
 
 /* My Orders only: place payment details below expanded order items. */
@@ -29,6 +27,7 @@
 .order-expanded h3 { margin: 0 0 14px; }
 .order-payment-details { border-top: 1px solid #ddd; margin-top: 22px; padding-top: 20px; }
 .order-payment-details p { margin: 8px 0; }
-@media (max-width: 600px) { .order-actions { gap: 12px; } }
-
-@media (max-width: 600px) { .shopping-actions, .order-heading { flex-wrap: wrap; } }
+@media (max-width: 600px) {
+  .order-actions { gap: 12px; }
+  .shopping-actions, .order-heading { flex-wrap: wrap; }
+}

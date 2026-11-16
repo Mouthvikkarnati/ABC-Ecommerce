@@ -3,8 +3,10 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f9fafb; }
 .app-layout { min-height: 100vh; display: flex; flex-direction: column; }
 .site-header { background: #1f2937; color: white; padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; }
 .site-logo { color: white; font-size: 26px; font-weight: bold; text-decoration: none; }
+.header-account { display: flex; align-items: center; gap: 14px; }
+.header-welcome { color: white; }
+.header-profile-error { color: #fecaca; font-size: 12px; }
 .account-menu { position: relative; }
-.account-button { display: flex; align-items: center; gap: 8px; color: white; background: transparent; border: none; cursor: pointer; font-size: 14px; }
 .account-dropdown { position: absolute; right: 0; top: calc(100% + 12px); background: white; color: #1f2937; min-width: 160px; border-radius: 6px; box-shadow: 0 4px 15px #0003; z-index: 100; overflow: hidden; }
 .account-dropdown a, .account-dropdown button { display: block; width: 100%; padding: 13px 18px; color: #1f2937; background: white; text-decoration: none; text-align: left; border: none; font-size: 14px; cursor: pointer; }
 .account-dropdown a:hover, .account-dropdown button:hover { background: #f3f4f6; }
@@ -25,5 +27,8 @@ body { margin: 0; font-family: Arial, sans-serif; background: #f9fafb; }
 .footer-section p, .footer-section a { display: block; color: #d1d5db; font-size: 14px; line-height: 1.7; text-decoration: none; margin: 0 0 10px; }
 .footer-section a:hover { color: #fb923c; }
 .footer-bottom { margin-top: 30px; padding-top: 18px; border-top: 1px solid #4b5563; text-align: center; color: #d1d5db; font-size: 13px; }
+.shopping-loader { display: flex; gap: 10px; align-items: center; padding: 24px 0; }
+.shopping-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #ddd; border-top-color: #ea580c; border-radius: 50%; animation: shopping-spin .7s linear infinite; }
+@keyframes shopping-spin { to { transform: rotate(360deg); } }
 @media (max-width: 768px) { .site-header { gap: 15px; } .site-logo { font-size: 19px; } .site-navbar { flex-wrap: wrap; } .nav-search input { width: 170px; } .footer-content { grid-template-columns: repeat(2, minmax(0, 1fr)); } .main-content { padding: 20px 15px; } }
 @media (max-width: 480px) { .footer-content { grid-template-columns: 1fr; } }
