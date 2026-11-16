@@ -32,6 +32,9 @@ class Product(Base):
     product_url: Mapped[str | None] = mapped_column(
         String(500), nullable=True
     )
+    image_url: Mapped[str | None] = mapped_column(
+        String(500), nullable=True
+    )
 
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
 

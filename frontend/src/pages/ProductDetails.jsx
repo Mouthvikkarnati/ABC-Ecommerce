@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import Loader from "../components/Loader";
 import "../styles/product-details.css";
-import fallbackImage from "../assets/product-placeholder.svg";
 
 const money = (value) => `$${Number(value ?? 0).toFixed(2)}`;
 
@@ -46,10 +45,7 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
   const stock = Number(product.available_quantity ?? 0);
   const inStock = Number.isInteger(stock) && stock > 0;
   const validQuantity = Number.isInteger(quantity) && quantity > 0 && quantity <= stock;
-  // product_url in the current backend is a WEBSITE link, not an image URL.
-  // Use a real image only when the API provides an image-specific field.
-  const imageUrl = product.image_url || product.product_image_url || product.image || null;
-  const displayedImage = imageUrl && !imageFailed ? imageUrl : fallbackImage;
+  const imageUrl = product.image_url;
 
   async function addToCart(buyNow = false) {
     if (!inStock || !validQuantity || purchasePending.current || !onAddToCart) return;
@@ -78,14 +74,17 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
         <Link className="product-detail-back" to="/">← All Products</Link>
         <div className="product-detail-card">
           <div className="product-detail-image-panel">
-            <img
-              className="product-detail-image"
-              src={displayedImage}
-              alt={imageUrl && !imageFailed ? product.product_name : "Product image unavailable"}
-              onError={() => setImageFailed(true)}
-            />
-            {(!imageUrl || imageFailed) && (
-              <p className="product-detail-image-note">Product photo not provided by the API</p>
+            {imageUrl && !imageFailed ? (
+              <img
+                className="product-detail-image"
+                src={imageUrl}
+                alt={product.product_name}
+                onError={() => setImageFailed(true)}
+              />
+            ) : (
+              <p className="product-detail-image-note">
+                {imageFailed ? "Product image could not be loaded." : "No Image"}
+              </p>
             )}
           </div>
           <div className="product-detail-info">

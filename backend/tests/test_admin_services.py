@@ -60,6 +60,7 @@ class TestAdminServiceProductCreation:
             available_quantity=50,
             category_id=category.category_id,
             product_url=None,
+            image_url="https://images.example.com/new-product.jpg",
         )
         
         product = admin_service.create_product(data)
@@ -68,6 +69,7 @@ class TestAdminServiceProductCreation:
         assert product.price == Decimal("49.99")
         assert product.is_active is True
         assert product.category_id == category.category_id
+        assert product.image_url == "https://images.example.com/new-product.jpg"
 
     def test_create_product_duplicate_name(self, db_session, category, product):
         """Should raise 409 for duplicate product name."""
@@ -137,6 +139,7 @@ class TestAdminServiceProductUpdate:
             available_quantity=75,
             category_id=category.category_id,
             is_active=True,
+            image_url="https://images.example.com/updated-product.jpg",
         )
         
         updated = admin_service.update_product(product.product_id, data)
@@ -144,6 +147,7 @@ class TestAdminServiceProductUpdate:
         assert updated.product_name == "Updated Product"
         assert updated.price == Decimal("79.99")
         assert updated.available_quantity == 75
+        assert updated.image_url == "https://images.example.com/updated-product.jpg"
 
     def test_update_product_no_fields(self, db_session, product):
         """Should raise 422 when no fields provided."""

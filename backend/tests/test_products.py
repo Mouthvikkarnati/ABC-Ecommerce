@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from app.models import Category, Product, User, CartItem
 from app.repositories.product_repository import ProductRepository
+from app.schemas.product_schema import ProductResponse
 
 TEST_JWT_SECRET = "tests-only-signing-key-not-for-production"
 
@@ -84,4 +85,21 @@ def test_product_repository_queries_and_operations(db_session):
     categories = repo.get_categories()
     assert len(categories) >= 1
     assert category in categories
+
+
+def test_product_response_includes_stored_image_url():
+    """Public product responses expose the persisted image URL."""
+    product = Product(
+        product_id=1,
+        product_name="Image Product",
+        description="Product with an image",
+        category_id=1,
+        price=Decimal("12.50"),
+        available_quantity=5,
+        image_url="https://images.example.com/product.jpg",
+    )
+
+    response = ProductResponse.model_validate(product)
+
+    assert response.image_url == "https://images.example.com/product.jpg"
 

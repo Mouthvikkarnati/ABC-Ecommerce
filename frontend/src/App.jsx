@@ -1,15 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import MainLayout from "./components/MainLayout";
-import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Registration";
-import Cart from "./pages/Cart";
-import Orders from "./pages/Orders";
-import Checkout from "./pages/Checkout";
-import ProductDetails from "./pages/ProductDetails";
-import OrderDetails from "./pages/OrderDetails";
-import NotFound from "./pages/NotFound";
+import Loader from "./components/Loader";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { addCartItem } from "./services/cartService";
 import { getProducts } from "./services/productService";
@@ -18,6 +10,16 @@ import "./styles/auth.css";
 import "./styles/layout.css";
 import "./styles/checkout.css";
 import "./styles/checkout-links.css";
+
+const Home = lazy(() => import("./pages/Home"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Registration"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Orders = lazy(() => import("./pages/Orders"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const OrderDetails = lazy(() => import("./pages/OrderDetails"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function ShoppingApp() {
   const navigate = useNavigate();
@@ -115,25 +117,27 @@ function ShoppingApp() {
       onCategoryChange={setSelectedCategory}
     >
       {cartMessage?.locationKey === locationKey && cartMessage.token === token && <p role="status" style={{ margin: "0 0 12px", color: "#374151" }}>{cartMessage.text}</p>}
-      <Routes>
-        <Route path="/" element={<Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
-        <Route path="/products" element={<Navigate to="/" replace />} />
-        <Route path="/login" element={<Login onLogin={() => {
-          beginNotification();
-          setIsAuthenticated(true);
-        }} />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Cart refreshKey={cartRefreshKey} onActionStart={beginNotification} /></ProtectedRoute>} />
-        <Route path="/checkout" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Checkout onOrderPlaced={(message) => {
-          beginNotification()(message);
-          setCatalogRefreshKey(value => value + 1);
-          setCartRefreshKey(value => value + 1);
-        }} /></ProtectedRoute>} />
-        <Route path="/products/:productId" element={<ProductDetails categories={categories} onAddToCart={handleAddToCart} isAuthenticated={isAuthenticated} />} />
-        <Route path="/orders" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Orders /></ProtectedRoute>} />
-        <Route path="/orders/:orderId" element={<ProtectedRoute isAuthenticated={isAuthenticated}><OrderDetails /></ProtectedRoute>} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense fallback={<Loader label="Loading page..." />}>
+        <Routes>
+          <Route path="/" element={<Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
+          <Route path="/products" element={<Navigate to="/" replace />} />
+          <Route path="/login" element={<Login onLogin={() => {
+            beginNotification();
+            setIsAuthenticated(true);
+          }} />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Cart refreshKey={cartRefreshKey} onActionStart={beginNotification} /></ProtectedRoute>} />
+          <Route path="/checkout" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Checkout onOrderPlaced={(message) => {
+            beginNotification()(message);
+            setCatalogRefreshKey(value => value + 1);
+            setCartRefreshKey(value => value + 1);
+          }} /></ProtectedRoute>} />
+          <Route path="/products/:productId" element={<ProductDetails categories={categories} onAddToCart={handleAddToCart} isAuthenticated={isAuthenticated} />} />
+          <Route path="/orders" element={<ProtectedRoute isAuthenticated={isAuthenticated}><Orders /></ProtectedRoute>} />
+          <Route path="/orders/:orderId" element={<ProtectedRoute isAuthenticated={isAuthenticated}><OrderDetails /></ProtectedRoute>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </MainLayout>
   );
 }

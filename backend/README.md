@@ -68,6 +68,10 @@ The servers stay running in their terminals. Stop them with `Ctrl+C`.
 
 The catalog must contain an active product before you can add an item to a cart and check out.
 
+Product images are optional. Admin product create/update requests can include an
+`image_url` with an HTTP or HTTPS image address; public product responses return
+that field. Apply database migrations with `python -m alembic upgrade head`.
+
 ## Payment Flow
 
 1. Register and log in at port 8000, then authorize the checkout Swagger page with the returned bearer token.

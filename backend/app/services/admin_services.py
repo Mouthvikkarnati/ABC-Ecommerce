@@ -54,6 +54,8 @@ class AdminService:
 
         if values["product_url"] is not None:
             values["product_url"] = str(values["product_url"])
+        if values["image_url"] is not None:
+            values["image_url"] = str(values["image_url"])
         product = Product(**values,is_active=True)
         return self._save(product)
 
@@ -82,6 +84,8 @@ class AdminService:
 
         if values.get("product_url") is not None:
             values["product_url"] = str(values["product_url"])
+        if values.get("image_url") is not None:
+            values["image_url"] = str(values["image_url"])
 
         for field, value in values.items():
             setattr(product, field, value)

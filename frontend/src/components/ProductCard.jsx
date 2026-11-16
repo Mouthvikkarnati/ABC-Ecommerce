@@ -1,4 +1,7 @@
 import {Link,useNavigate} from "react-router-dom";
+//alternateway:function ProductCard(props) {
+            //    const product = props.product;
+            //    const onAddToCart = props.onAddToCart;}
 function ProductCard({ product, onAddToCart }) {
     const quantity = Number(product.available_quantity ?? 0);
     const inStock = quantity > 0;
@@ -11,7 +14,7 @@ function ProductCard({ product, onAddToCart }) {
             (event.key === "Enter"|| event.key === " "))
              { event.preventDefault(); openProductDetails(); } }}>
             {product.image_url ? (
-                <img src={product.image_url} alt={product.name} className="product-image" /> 
+                <img src={product.image_url} alt={product.product_name} className="product-image" />
             ) : (
                 <div className="product-image-placeholder">No Image</div>    
             )}

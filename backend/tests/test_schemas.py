@@ -186,9 +186,11 @@ class TestProductSchemas:
             category_id=1,
             price=Decimal("999.99"),
             available_quantity=10,
+            image_url="https://images.example.com/laptop.jpg",
         )
         assert product.product_name == "Laptop"
         assert product.price == Decimal("999.99")
+        assert str(product.image_url) == "https://images.example.com/laptop.jpg"
 
     def test_product_create_invalid_price(self):
         """Test ProductCreate with invalid price."""
@@ -280,6 +282,8 @@ class TestProductSchemas:
             price=Decimal("999.99"),
             available_quantity=10,
             product_url=None,
+            image_url="https://images.example.com/laptop.jpg",
         )
         assert product.product_id == 1
         assert product.price == Decimal("999.99")
+        assert product.image_url == "https://images.example.com/laptop.jpg"
