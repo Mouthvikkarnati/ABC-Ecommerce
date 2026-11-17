@@ -19,6 +19,7 @@ export default function Orders() {
       .catch((err) => { if (active) setError(getApiError(err, "Unable to load orders.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
+    //the effect does not rerun because of changing props or state.
   }, []);
 
   const toggleDetails = (orderId) => {

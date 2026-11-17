@@ -61,7 +61,7 @@ function Navbar({categories,search,onSearchChange,onCategoryChange,isAuthenticat
             Cart
           </Link>
         </div>
-
+        {/* Search function */}
         <div className="nav-right">
           {showSearch ?(
             <div className="nav-search">

@@ -8,6 +8,7 @@ import { useAppContext } from "../context/AppContext";
 import "../styles/product-details.css";
 
 export default function ProductDetails({ categories = [], onAddToCart, isAuthenticated }) {
+ //getting id to load the product details
   const { productId } = useParams();
   return <ProductDetailsContent key={productId}
    productId={productId} categories={categories} onAddToCart={onAddToCart} isAuthenticated={isAuthenticated} />;
@@ -30,6 +31,8 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
     let active = true;
     mounted.current = true;
     getProduct(productId)
+    //This page fetches one product directly.
+    //  It does not fetch all products and search through them.
       .then((data) => { if (active) setProduct(data); })
       .catch((err) => {
         if (active) setError(getApiError(err, "Unable to load this product."));
@@ -54,6 +57,8 @@ function ProductDetailsContent({ productId, categories, onAddToCart, isAuthentic
       navigate("/login", { state: { pendingPurchase: { productId: product.product_id, quantity } } });
       return;
     }
+
+    //sets token for the purchase flow
     const purchaseToken = token;
     purchasePending.current = true;
     setAdding(true);
