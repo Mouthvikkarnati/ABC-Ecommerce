@@ -12,7 +12,8 @@ from app.models.payment import Payment
 from app.services.async_order_service import AsyncOrderService
 
 
-def test_async_order_history_service_returns_persisted_payment_details(tmp_path):
+@pytest.mark.parametrize("cancelled", [False, True])
+def test_async_order_history_service_returns_persisted_payment_details(tmp_path, cancelled):
     """Test async order history service returns persisted payment details."""
     database_path = tmp_path / "async-order-history.db"
     async_url = f"sqlite+aiosqlite:///{database_path.as_posix()}"
@@ -49,6 +50,8 @@ def test_async_order_history_service_returns_persisted_payment_details(tmp_path)
                     payment_method="Card",
                     total_amount=Decimal("9.50"),
                     order_status="PAID",
+                    delivery_status="PENDING",
+                    cancellation_status="CANCELLED" if cancelled else None,
                 )
                 db.add_all([product, order])
                 await db.flush()
@@ -78,4 +81,6 @@ def test_async_order_history_service_returns_persisted_payment_details(tmp_path)
     assert history[0]["transaction_id"] == "TXN_HISTORY123"
     assert history[0]["utr_number"] == "UTR_HISTORY123"
     assert history[0]["items"][0]["product_name"] == "Order History Product"
+    assert history[0]["delivery_status"] == ("CANCELLED" if cancelled else "PENDING")
+    assert not history[0]["can_return"]
 

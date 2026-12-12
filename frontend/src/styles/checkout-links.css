@@ -1,2 +1,2 @@
-.checkout-link, .order-details-link { display: inline-block; padding: 10px 15px; margin: 8px 10px 8px 0; border-radius: 6px; background: #ea580c; color: white; text-decoration: none; }
-.checkout-link:hover, .order-details-link:hover { background: #c2410c; color: white; }
+.checkout-link, .order-details-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--primary); color: white; font-size: .875rem; font-weight: 650; text-decoration: none; transition: background-color .18s ease, box-shadow .18s ease; }
+.checkout-link:hover, .order-details-link:hover { background: var(--primary-hover); color: white; box-shadow: 0 4px 12px rgb(15 118 110 / 16%); }

@@ -5,6 +5,21 @@ import re
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+def _clean_name(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("Name cannot be empty")
+    return value
+
+
+def _check_mobile(value: str) -> str:
+    if not value.isdigit() or len(value) != 10:
+        raise ValueError("Mobile must contain exactly 10 digits")
+    if value[0] not in "6789":
+        raise ValueError("Enter a valid Indian mobile number")
+    return value
+
+
 class UserCreate(BaseModel):
     """Validated account registration details."""
 
@@ -18,20 +33,13 @@ class UserCreate(BaseModel):
     @classmethod
     def validate_name(cls, value: str) -> str:
         """Strip surrounding whitespace and reject an empty name."""
-        value = value.strip()
-        if not value:
-            raise ValueError("Name cannot be empty")
-        return value
+        return _clean_name(value)
 
     @field_validator("mobile")
     @classmethod
     def validate_mobile(cls, value: str) -> str:
         """Require a ten-digit Indian mobile number."""
-        if not value.isdigit() or len(value) != 10:
-            raise ValueError("Mobile must contain exactly 10 digits")
-        if value[0] not in "6789":
-            raise ValueError("Enter a valid Indian mobile number")
-        return value
+        return _check_mobile(value)
 
     @field_validator("password")
     @classmethod
@@ -47,6 +55,25 @@ class UserCreate(BaseModel):
         if not re.search(r"[^A-Za-z0-9]", value):
             raise ValueError("Password must contain at least one special character")
         return value
+
+
+class UserUpdate(BaseModel):
+    """Editable profile fields. Email and password are changed through their own flows."""
+
+    name: str = Field(min_length=1, max_length=100)
+    mobile: str = Field(min_length=10, max_length=10)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        """Strip surrounding whitespace and reject an empty name."""
+        return _clean_name(value)
+
+    @field_validator("mobile")
+    @classmethod
+    def validate_mobile(cls, value: str) -> str:
+        """Require a ten-digit Indian mobile number."""
+        return _check_mobile(value)
 
 
 class UserLogin(BaseModel):

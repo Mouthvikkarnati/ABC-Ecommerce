@@ -18,6 +18,7 @@ from app.models.product import Product
 from app.models.cart import CartItem
 from app.models.order import Order
 from app.models.order import OrderDetail
+from app.models.order import OrderDecision
 from app.models.checkout_attempt import CheckoutAttempt
 from app.models.checkout_item import CheckoutItem
 from app.models.payment import Payment

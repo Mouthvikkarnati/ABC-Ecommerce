@@ -42,6 +42,11 @@ export default function Orders() {
                   <div>
                     <h2>Order #{order.order_id}</h2>
                     <p>Placed: {formatDateTime(order.order_date)}</p>
+                    <p>Delivery: {order.delivery_status?.replaceAll("_", " ")}</p>
+                    {order.cancellation_status && <p>Cancellation: {order.cancellation_status}</p>}
+                    {order.cancellation_review_status && <p>Cancellation review: {order.cancellation_review_status}</p>}
+                    {order.return_status && <p>Return: {order.return_status}</p>}
+                    {order.refund_status && <p>Refund: {order.refund_status.replaceAll("_", " ")}</p>}
                   </div>
                   <strong>{formatMoney(order.total_amount)}</strong>
                 </div>
@@ -64,6 +69,7 @@ export default function Orders() {
                   <div className="order-payment-details">
                     <h3>Payment Details</h3>
                     <p>Payment method: {order.payment_method || "—"}</p>
+                    <p>Payment status: {order.payment_status || "—"}</p>
                     <p>Transaction ID: {order.transaction_id || "—"}</p>
                     <p>UTR: {order.utr_number || "—"}</p>
                   </div>

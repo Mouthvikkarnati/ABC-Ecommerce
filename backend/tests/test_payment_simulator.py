@@ -174,7 +174,7 @@ class TestPaymentSimulatorFunctions:
         assert response.transaction_id == "txn-123"
         assert response.utr_number == "utr-456"
         assert response.card_last4 == "1111"
-        assert response.message == "Payment successful"
+        assert response.message == "Simulated payment successful"
 
 
 class TestPaymentVerificationModel:

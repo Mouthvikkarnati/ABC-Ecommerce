@@ -1,7 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class CardDetails(BaseModel):
@@ -34,10 +35,29 @@ class BillingAddress(BaseModel):
     country: str = Field(min_length=2, max_length=2)
 
 
-class PaymentProcessRequest(BaseModel):
+class PaymentDetailsRequest(BaseModel):
     verification_id: str = Field(pattern=r"^\d{5}$")
-    card: CardDetails
+    payment_method: Literal["Card", "UPI"] = "Card"
+    card: CardDetails | None = None
+    upi_id: str | None = Field(
+        default=None,
+        max_length=321,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,255}@[A-Za-z0-9][A-Za-z0-9.-]{1,63}$",
+    )
     billing_address: BillingAddress
+
+    @model_validator(mode="after")
+    def validate_payment_details(self):
+        if self.payment_method == "Card" and (self.card is None or self.upi_id is not None):
+            raise ValueError("Card payment requires card details only")
+        if self.payment_method == "UPI" and (self.upi_id is None or self.card is not None):
+            raise ValueError("UPI payment requires a UPI ID only")
+        return self
+
+
+class PaymentProcessRequest(PaymentDetailsRequest):
+    otp_challenge_id: str | None = Field(default=None, pattern=r"^[0-9a-f-]{36}$")
+    otp_code: str | None = Field(default=None, pattern=r"^[0-9]{6}$")
 
 
 class PaymentResponse(BaseModel):

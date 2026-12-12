@@ -14,6 +14,8 @@ export default function Cart({ onActionStart }) {
   const [quantities, setQuantities] = useState({});
   const [stockByProduct, setStockByProduct] = useState({});
 
+
+  //load the cart and product stock information, then initialize the quantity inputs.
   const loadCart = useCallback(() => {
     return Promise.all([refreshCart(), getProducts()]).then(([data, products]) => {
       setCart(data);
@@ -53,6 +55,7 @@ export default function Cart({ onActionStart }) {
             <table className="shopping-table">
               <thead><tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Subtotal</th><th>Action</th></tr></thead>
               <tbody>{items.map(item => {
+                //validate the quantity and stock before allowing the item to be updated.
                 const quantity = Number(quantities[item.product_id]);
                 const stock = stockByProduct[item.product_id];
                 const quantityError = !Number.isInteger(quantity) || quantity < 1

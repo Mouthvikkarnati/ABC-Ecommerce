@@ -61,6 +61,15 @@ class CircuitBreaker:
                 self.opened_at = time.monotonic()
 
 
+def _simulator_reason(response: httpx.Response) -> str:
+    """Return the simulator's error detail when it is a plain string."""
+    try:
+        detail = response.json().get("detail")
+    except (ValueError, AttributeError):
+        detail = None
+    return detail if isinstance(detail, str) and detail else "Check the payment details and retry."
+
+
 class PaymentClient:
     def __init__(
         self,
@@ -92,8 +101,10 @@ class PaymentClient:
         verification_id: str,
         checkout_id: str,
         total_amount: Decimal,
-        card: dict[str, Any],
+        card: dict[str, Any] | None,
         billing_address: dict[str, Any],
+        payment_method: str = "Card",
+        upi_id: str | None = None,
     ) -> dict[str, Any]:
         """Send payment details to the simulator only when payment is submitted."""
         if not self.api_key:
@@ -106,6 +117,8 @@ class PaymentClient:
             "checkout_id": checkout_id,
             "total_amount": str(total_amount),
             "card": card,
+            "payment_method": payment_method,
+            "upi_id": upi_id,
             "billing_address": billing_address,
         }
 
@@ -129,9 +142,7 @@ class PaymentClient:
                     response.raise_for_status()
                 if response.status_code >= 400:
                     self.circuit_breaker.record_success()
-                    raise PaymentRejectedError(
-                        "Payment simulator rejected the payment"
-                    )
+                    raise PaymentRejectedError(_simulator_reason(response))
                 result = response.json()
                 if (
                     result.get("payment_status") != "SUCCESS"

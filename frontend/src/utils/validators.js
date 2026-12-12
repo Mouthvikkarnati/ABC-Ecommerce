@@ -1,5 +1,5 @@
 export const validName = (name) => 
-    /^[a-zA-Z]{6,}$/.test(name.trim());
+    /^[a-zA-Z ]{6,}$/.test(name.trim());
 
 export const validEmail = (email) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());

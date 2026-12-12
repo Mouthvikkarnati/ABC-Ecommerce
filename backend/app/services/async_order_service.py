@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.async_order_repository import AsyncOrderRepository
 from app.models.payment import Payment
 from app.models.user import User
+from app.services.fulfillment_service import get_delivery_status, order_eligibility
 
 class AsyncOrderService:
     def __init__(self, db: AsyncSession):
@@ -42,10 +43,18 @@ class AsyncOrderService:
                 "order_id": order.order_id,
                 "order_date": order.order_date,
                 "payment_method": order.payment_method,
+                "payment_status": payment.payment_status if payment else None,
                 "transaction_id": payment.transaction_id if payment else None,
                 "utr_number": payment.utr_number if payment else None,
                 "total_amount": order.total_amount,
                 "billing_address": order.billing_address,
+                "delivery_status": get_delivery_status(order),
+                "delivered_at": order.delivered_at,
+                "cancellation_status": order.cancellation_status,
+                "cancellation_review_status": order.cancellation_review_status,
+                "return_status": order.return_status,
+                "refund_status": order.refund_status,
+                **order_eligibility(order),
                 "items": items
             })
         return history

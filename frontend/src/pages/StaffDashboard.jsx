@@ -61,8 +61,10 @@ function StaffDashboard({ role }) {
         }
         load();
         return () => { active = false; };
+        //reload only when the role or refresh counter changes
     }, [isAdmin, refresh]);
-
+//runs an action, shows success or error feedback, and refreshes the dashboard.
+//runAction () for saving changes, prevents duplicate submissions, and refreshes the dashboard after success.
     async function runAction(action, success, onSuccess) {
         if (submitting.current) return;
         submitting.current = true;

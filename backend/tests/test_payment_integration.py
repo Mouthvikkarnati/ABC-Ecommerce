@@ -1,5 +1,6 @@
 """Tests for payment integration features."""
 
+import asyncio
 import os
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -166,13 +167,30 @@ def test_payment_client_retries_on_transient_errors():
     assert client.timeout > 0
 
 
-def test_payment_client_does_not_retry_client_errors():
-    """Test payment client circuit breaker is configured."""
-    client = PaymentClient(base_url="http://simulator", api_key="test_key")
-    
-    # Verify circuit breaker configuration
-    assert client.circuit_breaker.failure_threshold > 0
-    assert client.circuit_breaker.reset_timeout > 0
+def test_payment_client_surfaces_simulator_reason_without_retrying():
+    """A simulator 4xx is final: the reason reaches the caller and the charge is not retried."""
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(402, json={"detail": "Card declined: insufficient funds"})
+
+    client = PaymentClient(
+        base_url="http://simulator",
+        api_key="test_key",
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(PaymentRejectedError, match="insufficient funds"):
+        asyncio.run(client.process_verified_checkout(
+            verification_id="verification-1",
+            checkout_id="checkout-1",
+            total_amount=Decimal("10.00"),
+            card=None,
+            billing_address={},
+            payment_method="UPI",
+            upi_id="shopper@upi",
+        ))
+    assert len(calls) == 1
 
 
 def test_payment_client_opens_circuit_on_repeated_failures():

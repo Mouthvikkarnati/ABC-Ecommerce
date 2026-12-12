@@ -1,21 +1,26 @@
 .products-page { width: 100%; }
-.products-page h1 { font-size: 28px; margin-bottom: 25px; color: #1f2937; }
+.products-page h1 { padding: 8px 0 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
 .products-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.product-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
-.product-image, .product-image-placeholder { width: 100%; height: 220px; object-fit: contain; background: #f3f4f6; }
-.product-image-placeholder { display: flex; justify-content: center; align-items: center; color: #6b7280; }
-.product-info { padding: 18px; flex: 1; display: flex; flex-direction: column; }
-.product-info h3 { margin: 0 0 10px; color: #1f2937; }
-.product-name-link { text-decoration: none; }
+.product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgb(17 45 66 / 11%); border-color: #a7ccc5; }
+.product-image, .product-image-placeholder { width: 100%; height: 230px; object-fit: contain; background: linear-gradient(145deg, #f4f8fa, #e8f0f3); padding: 24px; border-bottom: 1px solid #edf2f5; }
+.product-image-placeholder { display: flex; justify-content: center; align-items: center; color: #607989; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; }
+.product-info { padding: 24px; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.product-info h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.product-name-link { text-decoration: none; color: var(--text-h); }
+.product-name-link:hover { color: var(--primary); }
 .product-info p { margin: 5px 0; }
-.product-card { cursor: pointer; }
-.product-description { color: #6b7280; font-size: 14px; }
-.product-price { font-size: 20px; font-weight: bold; color: #ea580c; }
-.in-stock { color: #15803d; }
-.out-of-stock, .product-error { color: #dc2626; }
-.add-cart-btn { width: 100%; margin-top: auto; padding: 12px; background: #f97316; color: white; border: none; border-radius: 5px; cursor: pointer; transition: background-color 140ms ease, transform 100ms ease; }
-.add-cart-btn:hover { background: #ea580c; }
-.add-cart-btn:active:not(:disabled) { transform: scale(0.97); }
-.add-cart-btn:disabled { background: #9ca3af; cursor: not-allowed; }
-@media (max-width: 768px) { .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .products-grid { grid-template-columns: 1fr; } }
+.product-info > p:not([class]) { font-size: .75rem; font-weight: 650; color: #506d7c; }
+.product-description { color: var(--text); font-size: .875rem; line-height: 1.65; overflow-wrap: anywhere; }
+.product-info .product-price { margin-top: 16px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; color: var(--navy); }
+.in-stock, .out-of-stock { display: inline-flex; padding: 3px 10px; border-radius: 100px; font-size: .75rem; font-weight: 700; }
+.in-stock { color: var(--success); background: var(--primary-soft); }
+.out-of-stock { color: var(--danger); background: var(--danger-soft); }
+.product-error { color: var(--danger); padding: 16px; border-radius: var(--radius-sm); background: var(--danger-soft); }
+.add-cart-btn { width: 100%; margin-top: 20px; background: var(--primary); color: white; }
+.product-info .add-cart-btn { margin-top: auto; }
+.product-info > p:last-of-type { margin-bottom: 20px; }
+.add-cart-btn:hover:not(:disabled) { background: var(--primary-hover); }
+.add-cart-btn:disabled { background: #e2e8ed; color: #526371; }
+@media (max-width: 900px) { .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+@media (max-width: 560px) { .products-grid { grid-template-columns: 1fr; } .product-image, .product-image-placeholder { height: 220px; } }

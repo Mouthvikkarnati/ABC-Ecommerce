@@ -10,16 +10,44 @@ from sqlalchemy.orm import sessionmaker
 
 import jwt
 
+TEST_DATABASE_URL = "sqlite:///:memory:"
+TEST_JWT_SECRET = "tests-only-signing-key-not-for-production"
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ["ASYNC_DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
+os.environ["JWT_SECRET_KEY"] = TEST_JWT_SECRET
+os.environ["JWT_ALGORITHM"] = "HS256"
+
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models import Category, Product, User, CartItem
 from decimal import Decimal
 
-TEST_DATABASE_URL = "sqlite:///./test.db"
-TEST_JWT_SECRET = "tests-only-signing-key-not-for-production"
-os.environ["DATABASE_URL"] = TEST_DATABASE_URL
-os.environ["JWT_SECRET_KEY"] = TEST_JWT_SECRET
+
+@pytest.fixture(autouse=True)
+def email_delivery(monkeypatch):
+    """Capture emails in memory; tests must never contact an email provider."""
+    from app.services.email_service import get_email_settings
+    for key, value in {
+        "SMTP_HOST": "smtp.example.com", "SMTP_PORT": "587",
+        "SMTP_USERNAME": "test@example.com", "SMTP_PASSWORD": "test-only-password",
+        "SMTP_FROM_EMAIL": "shop@example.com", "SMTP_SECURITY": "starttls",
+        "OTP_SECRET_KEY": "tests-only-otp-secret-not-for-production-12345",
+    }.items():
+        monkeypatch.setenv(key, value)
+    get_email_settings.cache_clear()
+    messages = []
+    def capture(recipient, subject, body):
+        messages.append({"recipient": recipient, "subject": subject, "body": body})
+    monkeypatch.setattr("app.services.otp_service.send_email", capture)
+    monkeypatch.setattr("app.services.notifications_service.send_email", capture)
+    yield messages
+    get_email_settings.cache_clear()
+
+
+def emailed_code(messages):
+    import re
+    return re.search(r"is: ([0-9]{6})", messages[-1]["body"]).group(1)
 
 
 @pytest.fixture

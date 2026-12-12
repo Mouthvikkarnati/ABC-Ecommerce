@@ -27,6 +27,10 @@ from app.utils.logging_config import request_id_context, setup_logging
 from app.routers.auth_router import router as auth_router
 from app.routers.admin_router import router as admin_router
 from app.routers.payment_router import router as payment_router
+from app.routers.fulfillment_router import router as fulfillment_router
+from app.routers.email_router import router as email_router
+from app.routers.super_admin_router import router as super_admin_router
+from app.services.email_service import EmailConfigurationError
 
 setup_logging()
 
@@ -83,6 +87,9 @@ app.include_router(cart_router)
 app.include_router(order_router)
 app.include_router(admin_router)
 app.include_router(payment_router)
+app.include_router(fulfillment_router)
+app.include_router(email_router)
+app.include_router(super_admin_router)
 
 
 
@@ -115,11 +122,18 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Serialize request validation failures with their field errors."""
-    logging.error("Validation error: %s", exc)
+    errors = [{key: value for key, value in error.items() if key in {"loc", "msg", "type"}} for error in exc.errors()]
+    logger.warning("request.validation_failed", extra={"path": request.url.path})
     return JSONResponse(
         status_code=422,
-        content={"success": False, "message": str(exc),"errors":jsonable_encoder(exc.errors())}
+        content={"success": False, "message": "; ".join(error["msg"] for error in errors), "errors": jsonable_encoder(errors)}
     )
+
+
+@app.exception_handler(EmailConfigurationError)
+async def email_configuration_exception_handler(request: Request, exc: EmailConfigurationError):
+    logger.error("email.configuration_unavailable")
+    return JSONResponse(status_code=503, content={"success": False, "message": str(exc)})
 @app.exception_handler(SQLAlchemyError)
 async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
     """Log database failures and return a generic server error."""

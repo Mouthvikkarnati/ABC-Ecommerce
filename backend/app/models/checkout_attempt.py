@@ -26,6 +26,7 @@ class CheckoutAttempt(Base):
     order_id = Column(Integer, ForeignKey("orders.order_id"), nullable=True)
     idempotency_key = Column(String(100), nullable=False, unique=True)  
     verification_id = Column(String(5), nullable=True)
+    payment_method = Column(String(10), nullable=False, default="Card", server_default="Card")
     status = Column(
         String(50), nullable=False, default="AWAITING_PAYMENT",
         server_default="AWAITING_PAYMENT",

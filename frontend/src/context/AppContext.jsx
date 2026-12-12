@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { getCart } from "../services/cartService";
 import { getMyProfile } from "../services/userService";
-import api from "../services/api";
+import { logoutUser } from "../services/authService";
+import api, { refreshAccessToken, setAuthListener } from "../services/api";
 import { getApiError } from "../utils/validators";
 import { getUserRole, STAFF_ROLES } from "../utils/roles";
 
@@ -9,30 +10,56 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const [token, setTokenState] = useState(null);
+  const [sessionId, setSessionId] = useState(0);
+  const [sessionReady, setSessionReady] = useState(false);
   const [user, setUser] = useState(null);
   const [cart, setCart] = useState(null);
   const [profileError, setProfileError] = useState("");
   const tokenRef = useRef(null);
   const cartRequestRef = useRef(0);
 
-  const setToken = useCallback((nextToken) => {
-    if (tokenRef.current !== nextToken) {
-      cartRequestRef.current += 1;
-      setUser(null);
-      setCart(null);
-      setProfileError("");
-    }
+  // Silent refresh: swap the token without clearing the signed-in user or cart.
+  const applyToken = useCallback((nextToken) => {
     tokenRef.current = nextToken;
     if (nextToken) {
       api.defaults.headers.common.Authorization = `Bearer ${nextToken}`;
     } else {
       delete api.defaults.headers.common.Authorization;
-      setUser(null);
-      setCart(null);
-      setProfileError("");
     }
     setTokenState(nextToken);
   }, []);
+
+  const setToken = useCallback((nextToken) => {
+    if (tokenRef.current !== nextToken) {
+      cartRequestRef.current += 1;    // Invalidate old cart requests
+      setUser(null);                  // Clear old user data
+      setCart(null);                  // Clear old cart
+      setProfileError("");            // Clear errors
+      setSessionId((id) => id + 1);   // Remount account-specific dashboards
+    }
+    applyToken(nextToken);
+  }, [applyToken]);
+
+  const endSession = useCallback(async () => {
+    try {
+      await logoutUser();
+    } catch {
+      // Local sign-out still proceeds if the server call fails.
+    }
+    setToken(null);
+  }, [setToken]);
+
+  useEffect(() => {
+    setAuthListener((nextToken) => {
+      if (!nextToken) {
+        setToken(null);
+      } else if (nextToken !== tokenRef.current) {
+        applyToken(nextToken);
+      }
+    });
+    refreshAccessToken().finally(() => setSessionReady(true));
+    return () => setAuthListener(null);
+  }, [applyToken, setToken]);
 
   const isCurrentToken = useCallback((candidate) => tokenRef.current === candidate, []);
 
@@ -86,6 +113,9 @@ export function AppProvider({ children }) {
     <AppContext.Provider value={{
       token,
       setToken,
+      endSession,
+      sessionId,
+      sessionReady,
       isCurrentToken,
       user,
       setUser,

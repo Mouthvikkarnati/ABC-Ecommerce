@@ -19,6 +19,8 @@ from app.models.payment import Payment
 from app.models.payment_verification import PaymentVerification
 from app.repositories.order_repository import OrderRepository
 from app.schemas.payment_schema import BillingAddress
+from app.services.fulfillment_service import get_delivery_status, order_eligibility
+from app.services.notifications_service import queue_order_email
 from uuid import uuid4
 from sqlalchemy.exc import IntegrityError
 
@@ -36,13 +38,13 @@ class OrderService:
     def prepare_checkout(self, user_id: int, payment_method: str):
         """Prepare checkout - validate cart and get total, but DON'T create order yet."""
 
-        if payment_method != "Card":
+        if payment_method not in {"Card", "UPI"}:
             raise HTTPException(
                 status_code=400,
-                detail="Only Card payment is supported"
+                detail="Only Card and UPI payments are supported"
             )
 
-        user = self.db.get(User, user_id)
+        user = self.db.query(User).filter(User.user_id == user_id).with_for_update().first()
         if user is None:
             raise HTTPException(status_code=404, detail="User not found")
 
@@ -84,7 +86,7 @@ class OrderService:
         ).order_by(
             CheckoutAttempt.created_at.desc(),
             CheckoutAttempt.id.desc(),
-        ).first()
+        ).with_for_update().first()
         if existing_attempt:
             if existing_attempt.status in {"PAYMENT_PENDING", "FINALIZING"}:
                 return self._checkout_response(existing_attempt)
@@ -95,6 +97,7 @@ class OrderService:
             if (
                 existing_attempt.total_amount == total
                 and existing_snapshot == sorted(item_snapshot)
+                and existing_attempt.payment_method == payment_method
             ):
                 return self._checkout_response(existing_attempt)
             existing_attempt.status = "CANCELLED"
@@ -107,6 +110,7 @@ class OrderService:
             idempotency_key=checkout_id,
             verification_id=verification_id,
             status="AWAITING_PAYMENT",
+            payment_method=payment_method,
             total_amount=total,
         )
 
@@ -170,6 +174,7 @@ class OrderService:
             "checkout_id": attempt.idempotency_key,
             "verification_id": attempt.verification_id,
             "user_id": attempt.user_id,
+            "payment_method": attempt.payment_method,
             "total_amount": float(attempt.total_amount),
             "currency": "USD",
             "status": attempt.status,
@@ -354,7 +359,7 @@ class OrderService:
 
             order = Order(
                 user_id=user_id,
-                payment_method="Card",
+                payment_method=attempt.payment_method,
                 total_amount=attempt.total_amount,
                 billing_address=(
                     billing_address.model_dump() if billing_address else None
@@ -397,6 +402,7 @@ class OrderService:
                     else:
                         self.db.delete(cart_item)
 
+            queue_order_email(self.db, order, "PLACED")
             self.db.commit()
             logger.info(
                 "order.created",
@@ -453,7 +459,7 @@ class OrderService:
                 verification.payment_timestamp.isoformat()
                 if verification else None
             ),
-            "message": "Order created and payment successful",
+            "message": "Order created and simulated payment successful",
         }
 
     def _get_order_items(self, order_id: int):
@@ -493,9 +499,17 @@ class OrderService:
             "user_id": order.user_id,
             "order_date": order.order_date,
             "payment_method": order.payment_method,
+            "payment_status": payment.payment_status if payment else None,
             "transaction_id": payment.transaction_id if payment else None,
             "utr_number": payment.utr_number if payment else None,
             "total_amount": order.total_amount,
             "billing_address": order.billing_address,
+            "delivery_status": get_delivery_status(order),
+            "delivered_at": order.delivered_at,
+            "cancellation_status": order.cancellation_status,
+            "cancellation_review_status": order.cancellation_review_status,
+            "return_status": order.return_status,
+            "refund_status": order.refund_status,
+            **order_eligibility(order),
             "items": self._get_order_items(order_id)
         }

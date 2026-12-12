@@ -16,6 +16,8 @@ import "./styles/checkout-links.css";
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Registration"));
+const EmailVerification = lazy(() => import("./pages/EmailVerification"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const Cart = lazy(() => import("./pages/Cart"));
 const Orders = lazy(() => import("./pages/Orders"));
 const Checkout = lazy(() => import("./pages/Checkout"));
@@ -24,11 +26,13 @@ const OrderDetails = lazy(() => import("./pages/OrderDetails"));
 const Profile = lazy(() => import("./pages/Profile"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
+const FulfillmentDashboard = lazy(() => import("./pages/FulfillmentDashboard"));
+const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard"));
 
 function ShoppingApp() {
   const navigate = useNavigate();
   const { pathname, key: locationKey } = useLocation();
-  const { token, setToken, isCurrentToken, refreshCart, clearCartState } = useAppContext();
+  const { token, sessionId, sessionReady, endSession, isCurrentToken, refreshCart, clearCartState } = useAppContext();
   const role = getUserRole(token);
   const isAuthenticated = Boolean(role);
   const isStaff = STAFF_ROLES.includes(role);
@@ -63,7 +67,6 @@ function ShoppingApp() {
     const timer = setTimeout(() => setCartMessage(null), 2000);
     return () => clearTimeout(timer);
   }, [cartMessage]);
-
   useEffect(() => {
     if (isStaff) return;
     let active = true;
@@ -87,6 +90,7 @@ function ShoppingApp() {
 
   const handleAddToCart = async (product, quantity = 1) => {
     if (!isAuthenticated) {
+      localStorage.setItem("pendingCartItem", JSON.stringify({ product_id: product.product_id, quantity }));
       navigate("/login");
       return false;
     }
@@ -111,13 +115,15 @@ function ShoppingApp() {
     }
   };
 
+  if (!sessionReady) return <Loader label="Restoring your session..." />;
+
   return (
     <MainLayout
       isAuthenticated={isAuthenticated}
       role={role}
       onLogout={() => {
         beginNotification();
-        setToken(null);
+        endSession();
       }}
       categories={categories}
       search={search}
@@ -127,10 +133,13 @@ function ShoppingApp() {
       {cartMessage?.locationKey === locationKey && cartMessage.token === token && <p role="status" style={{ margin: "0 0 12px", color: "#374151" }}>{cartMessage.text}</p>}
       <Suspense fallback={<Loader label="Loading page..." />}>
         <Routes>
-          <Route path="/" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
+          <Route path="/" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> :
+           <Home products={products} categories={categories} search={search} selectedCategory={selectedCategory} loading={loading} error={error} onAddToCart={handleAddToCart} />} />
           <Route path="/products" element={<Navigate to="/" replace />} />
           <Route path="/login" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Login />} />
           <Route path="/register" element={isStaff ? <Navigate to={getRoleHome(role)} replace /> : <Register />} />
+          <Route path="/verify-email" element={<EmailVerification />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/cart" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Cart onActionStart={beginNotification} /></ProtectedRoute>} />
           <Route path="/checkout" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role}><Checkout onOrderPlaced={(message) => {
             beginNotification()(message);
@@ -143,8 +152,11 @@ function ShoppingApp() {
           <Route path="/profile" element={<ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={["customer", ...STAFF_ROLES]}><Profile /></ProtectedRoute>} />
           {STAFF_ROLES.map(staffRole => (
             <Route key={staffRole} path={`/${staffRole}`} element={
-              <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[staffRole]}>
-                <StaffDashboard key={token} role={role} />
+              <ProtectedRoute isAuthenticated={isAuthenticated} role={role} allowedRoles={[staffRole, "super_admin"]}>
+                {staffRole === "super_admin" ? <SuperAdminDashboard key={sessionId} /> :
+                  ["manager", "delivery_agent"].includes(staffRole)
+                    ? <FulfillmentDashboard key={`${sessionId}:${staffRole}`} role={staffRole} />
+                    : <StaffDashboard key={`${sessionId}:${staffRole}`} role={staffRole} />}
               </ProtectedRoute>
             } />
           ))}

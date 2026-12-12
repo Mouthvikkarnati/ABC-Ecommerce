@@ -10,5 +10,21 @@ p, customer, /api/cart, (GET)|(POST)|(PUT)|(DELETE)
 p, customer, /api/cart/*, (GET)|(POST)|(PUT)|(DELETE)
 p, customer, /api/payments/execute, POST
 p, customer, /api/payments/process, POST
+p, customer, /api/payments/otp/request, POST
 p, customer, /api/payments/authorize, POST
 p, customer, /api/orders/me, GET
+p, customer, /api/orders/cod, POST
+p, customer, /api/orders/:order_id/cancel, POST
+p, customer, /api/orders/:order_id/return, POST
+p, delivery_agent, /api/delivery/orders, GET
+p, delivery_agent, /api/delivery/orders/:order_id/status, PATCH
+p, manager, /api/manager/orders, GET
+p, manager, /api/manager/orders/:order_id/decisions, (GET)|(POST)
+
+p, super_admin, /api/admin/*, (GET)|(POST)|(PUT)|(DELETE)
+p, super_admin, /api/delivery/orders, GET
+p, super_admin, /api/delivery/orders/:order_id/status, PATCH
+p, super_admin, /api/manager/orders, GET
+p, super_admin, /api/manager/orders/:order_id/decisions, (GET)|(POST)
+p, super_admin, /api/super-admin/users, GET
+p, super_admin, /api/super-admin/users/:user_id/role, PATCH

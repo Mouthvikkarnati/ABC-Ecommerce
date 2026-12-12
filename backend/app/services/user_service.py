@@ -1,6 +1,7 @@
 """User registration and authentication operations."""
 
 from fastapi import HTTPException, status
+import secrets
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
@@ -9,6 +10,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.user_schema import UserCreate, UserLogin
 
 password_hash = PasswordHash.recommended()
+_dummy_password_hash = password_hash.hash(secrets.token_urlsafe(32))
 
 
 class UserService:
@@ -38,7 +40,8 @@ class UserService:
             name=data.name,
             email=email,
             password=password_hash.hash(data.password),
-            mobile=data.mobile
+            mobile=data.mobile,
+            email_verified=False,
         )
 
         try:
@@ -51,19 +54,17 @@ class UserService:
         """Authenticate an account using its email and password."""
         email = str(data.email).lower()
         user = self.repo.get_by_email(email)
-        if not user:
+        valid_password = password_hash.verify(data.password, user.password if user else _dummy_password_hash)
+        if not user or not valid_password:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User does not exist. Please register."
-            )
-        if not password_hash.verify(data.password, user.password):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Wrong password."
+                detail="Invalid email or password."
             )
         if not user.is_active:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Inactive user."
             )
+        if not user.email_verified:
+            raise HTTPException(status_code=403, detail="Verify your email address before logging in.")
         return user

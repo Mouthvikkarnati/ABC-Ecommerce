@@ -18,8 +18,10 @@ class PaymentService:
         verification_id: str,
         checkout_id: str,
         total_amount: Decimal,
-        card: dict[str, Any],
+        card: dict[str, Any] | None,
         billing_address: dict[str, Any],
+        payment_method: str = "Card",
+        upi_id: str | None = None,
     ) -> dict[str, Any]:
         """Charge the checkout through the idempotent simulator API."""
         return await self.client.process_verified_checkout(
@@ -28,4 +30,6 @@ class PaymentService:
             total_amount=total_amount,
             card=card,
             billing_address=billing_address,
+            payment_method=payment_method,
+            upi_id=upi_id,
         )

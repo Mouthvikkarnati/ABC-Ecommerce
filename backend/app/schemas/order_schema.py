@@ -10,7 +10,7 @@ from app.schemas.payment_schema import BillingAddress
 
 class CheckoutRequest(BaseModel):
     """Payment method supplied when checking out a cart."""
-    payment_method: Literal["Card"]
+    payment_method: Literal["Card", "UPI"]
 
 
 class CheckoutPendingResponse(BaseModel):
@@ -18,11 +18,12 @@ class CheckoutPendingResponse(BaseModel):
     checkout_id: str
     verification_id: str
     user_id: int
+    payment_method: Literal["Card", "UPI"] = "Card"
     total_amount: float
     currency: str = "USD"
     status: Literal["AWAITING_PAYMENT", "PAYMENT_PENDING", "FINALIZING"]
     payment_url: str
-    message: str = "Verify card and billing details"
+    message: str = "Verify payment and billing details"
 
 
 class ExecutePaymentRequest(BaseModel):
@@ -52,10 +53,19 @@ class OrderResponse(BaseModel):
     user_id: int
     order_date: datetime
     payment_method: str
+    payment_status: str | None = None
     transaction_id: str | None = None
     utr_number: str | None = None
     total_amount: float
     billing_address: BillingAddress | None = None
+    delivery_status: str
+    delivered_at: datetime | None = None
+    cancellation_status: str | None = None
+    cancellation_review_status: str | None = None
+    return_status: str | None = None
+    refund_status: str | None = None
+    can_cancel: bool
+    can_return: bool
     items: list[OrderItemResponse]
 
 
@@ -76,10 +86,19 @@ class OrderHistoryResponse(BaseModel):
     order_id: int
     order_date: datetime
     payment_method: str
+    payment_status: str | None = None
     transaction_id: str | None = None
     utr_number: str | None = None
     total_amount: float
     billing_address: BillingAddress | None = None
+    delivery_status: str
+    delivered_at: datetime | None = None
+    cancellation_status: str | None = None
+    cancellation_review_status: str | None = None
+    return_status: str | None = None
+    refund_status: str | None = None
+    can_cancel: bool
+    can_return: bool
     items: list[OrderItemResponse]
 
     model_config = ConfigDict(from_attributes=True)

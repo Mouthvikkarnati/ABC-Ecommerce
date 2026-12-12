@@ -23,6 +23,16 @@ function Footer({ role }) {
           </>}
         </div>
         <div className="footer-section">
+          <h3>Account</h3>
+          {role ? <>
+            <Link to="/profile">My Profile</Link>
+            {!STAFF_ROLES.includes(role) && <Link to="/orders">My Orders</Link>}
+          </> : <>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+          </>}
+        </div>
+        <div className="footer-section">
           <h3>Follow Us</h3>
           <p>Facebook</p>
           <p>Twitter</p>

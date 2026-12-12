@@ -68,7 +68,7 @@ class TestOrderServiceCheckoutPreparation:
             service.prepare_checkout(user.user_id, "PayPal")
         
         assert exc_info.value.status_code == 400
-        assert "Only Card payment" in exc_info.value.detail
+        assert "Only Card and UPI payments" in exc_info.value.detail
 
     def test_prepare_checkout_user_not_found(self, db_session):
         """Should raise 404 when user not found."""

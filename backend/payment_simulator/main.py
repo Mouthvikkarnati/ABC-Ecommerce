@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 from app.models.checkout_attempt import CheckoutAttempt
 from app.models.payment_verification import PaymentVerification
-from app.schemas.payment_schema import BillingAddress, CardDetails
+from app.schemas.payment_schema import CardDetails, PaymentProcessRequest
 from payment_simulator.config import settings
 from app.utils.logging_config import request_id_context, setup_logging
 
@@ -46,12 +46,9 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 # ============================================================================
 # REQUEST/RESPONSE MODELS
 # ============================================================================
-class ChargePaymentRequest(BaseModel):
+class ChargePaymentRequest(PaymentProcessRequest):
     checkout_id: str
-    verification_id: str = Field(pattern=r"^\d{5}$")
     total_amount: Decimal = Field(gt=0)
-    card: CardDetails
-    billing_address: BillingAddress
 
 
 class ChargePaymentResponse(BaseModel):
@@ -62,7 +59,7 @@ class ChargePaymentResponse(BaseModel):
     total_amount: Decimal
     transaction_id: str
     utr_number: str
-    card_last4: str
+    card_last4: str | None
     timestamp: datetime
     message: str
 
@@ -93,7 +90,7 @@ def charge_response(verification: PaymentVerification) -> ChargePaymentResponse:
         utr_number=verification.utr_number,
         card_last4=verification.card_last4,
         timestamp=verification.payment_timestamp,
-        message="Payment successful",
+        message="Simulated payment successful",
     )
 
 
@@ -172,9 +169,25 @@ def charge_payment(
 
     db = SessionLocal()
     try:
-        existing = db.query(PaymentVerification).filter(
-            PaymentVerification.verification_id == request.verification_id
+        try:
+            existing = db.query(PaymentVerification).filter(
+                PaymentVerification.verification_id == request.verification_id
+            ).first()
+        except Exception as e:
+            logger.error(f"Database query error: {str(e)}", exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Database error: {str(e)}"
+            )
+        attempt = db.query(CheckoutAttempt).filter(
+            CheckoutAttempt.idempotency_key == request.checkout_id,
+            CheckoutAttempt.verification_id == request.verification_id,
         ).first()
+        if not attempt or attempt.payment_method != request.payment_method:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Payment method does not match the checkout",
+            )
         if existing:
             if existing.checkout_id != request.checkout_id:
                 raise HTTPException(
@@ -187,13 +200,8 @@ def charge_payment(
 
         # Ensure that the checkout attempt exists and is eligible for payment
 
-        attempt = db.query(CheckoutAttempt).filter(
-            CheckoutAttempt.idempotency_key == request.checkout_id,
-            CheckoutAttempt.verification_id == request.verification_id,
-        ).first()
         if (
-            not attempt
-            or attempt.status != "PAYMENT_PENDING"
+            attempt.status != "PAYMENT_PENDING"
             or not attempt.stock_reserved
             or attempt.total_amount != request.total_amount
         ):
@@ -204,7 +212,7 @@ def charge_payment(
 
         # Validate the card details before proceeding with the payment
 
-        if not validate_card(request.card):
+        if request.payment_method == "Card" and request.card and not validate_card(request.card):
             raise HTTPException(
                 status_code=status.HTTP_402_PAYMENT_REQUIRED,
                 detail="Card details are invalid or expired",
@@ -215,7 +223,7 @@ def charge_payment(
         verification = PaymentVerification(
             verification_id=request.verification_id,
             checkout_id=attempt.idempotency_key,
-            card_last4=request.card.card_number[-4:],
+            card_last4=request.card.card_number[-4:] if request.card else None,
             status="SUCCESS",
             total_amount=attempt.total_amount,
             transaction_id=f"TXN_{suffix}",

@@ -28,7 +28,7 @@ class PaymentVerification(Base):
         nullable=False,
         index=True,
     )
-    card_last4 = Column(String(4), nullable=False)
+    card_last4 = Column(String(4), nullable=True)
     status = Column(String(30), nullable=False, default="SUCCESS")
     total_amount = Column(Numeric(12, 2), nullable=False)
     transaction_id = Column(String(50), nullable=False, unique=True)

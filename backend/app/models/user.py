@@ -23,6 +23,8 @@ class User(Base):
 
     role: Mapped[str] = mapped_column(String(20),default="customer",server_default="customer", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
+    email_verified: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
+    auth_version: Mapped[int] = mapped_column(default=0, server_default="0", nullable=False)
 
     cart_items = relationship(
         "CartItem", back_populates="user",

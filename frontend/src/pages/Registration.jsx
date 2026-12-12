@@ -39,14 +39,13 @@ function Register() {
         setLoading(true);
         setError("");
         try {
-            await registerUser({
+            const receipt = await registerUser({
               ...form,
             name: form.name.trim(),
             email: form.email.trim(),
             });
-            navigate("/login", {
-                state: { message: "Registration successful. Please log in." ,},
-            });
+            setForm(initialForm);
+            navigate("/verify-email", { state: { email: form.email.trim(), receipt } });
         } catch (err) {
             setError(getApiError(err));
         } finally {
@@ -68,7 +67,7 @@ function Register() {
                     required
                 />
                 {form.name && !validName(form.name) && (
-                    <small> Name must be at least 6 characters long.</small>
+                    <small> Name must be at least 6 characters long and contain only letters and spaces.</small>
                 )}
                 <label htmlFor="email">Email</label>
                 <input

@@ -10,7 +10,7 @@ import { useAppContext } from "../context/AppContext";
 function Login() {
     const navigate = useNavigate();
     const location = useLocation();
-    const { setToken, isCurrentToken } = useAppContext();
+    const { setToken, isCurrentToken, refreshCart } = useAppContext();
    
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -36,10 +36,25 @@ function Login() {
     }, [welcomeMessage]);
 
     const isValid = validEmail(email) && password.length > 0;
+    //user submit the login form
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (!isValid || loading || submitting.current) return;
-        const purchase = location.state?.pendingPurchase;
+
+        //validate the pending purchase selection before logging in
+        const savedItem = localStorage.getItem("pendingCartItem");
+        let purchase = location.state?.pendingPurchase;
+        let savedPurchase = false;
+        if (!purchase && savedItem) {
+            try {
+                const item = JSON.parse(savedItem);
+                purchase = { productId: item.product_id, quantity: item.quantity };
+                savedPurchase = true;
+            } catch {
+                setErrors("Invalid saved cart selection. Return to the product and select it again.");
+                return;
+            }
+        }
         if (purchase && (!Number.isInteger(purchase.productId) || purchase.productId < 1 || !Number.isInteger(purchase.quantity) || purchase.quantity < 1)) {
             setErrors("Invalid purchase selection. Return to the product and select a quantity.");
             return;
@@ -50,25 +65,40 @@ function Login() {
         setErrors("");
         let authenticated = false;
         try {
+//which page to open after login
             const data = await loginUser(email.trim(), password);
             const role = getUserRole(data.access_token);
             if (!role) throw new Error("Login returned an invalid or unsupported session.");
             authenticated = true;
-
             setToken(data.access_token);
+            //add the pending purchase to the cart and open the cart after login
             if (purchase && role === "customer") {
                 await addCartItem(purchase.productId, purchase.quantity);
+                if (savedPurchase) localStorage.removeItem("pendingCartItem");
                 if (!isCurrentToken(data.access_token)) return;
-                navigate("/cart", { replace: true });
+                if (!savedPurchase) {
+                    const state = { ...location.state };
+                    delete state.pendingPurchase;
+                    navigate(`${location.pathname}${location.search}${location.hash}`, { replace: true, state });
+                }
+                try {
+                    await refreshCart();
+                } catch (err) {
+                    if (isCurrentToken(data.access_token)) {
+                        setErrors(getApiError(err, "Product added, but unable to refresh your cart."));
+                    }
+                    return;
+                }
+                if (!isCurrentToken(data.access_token)) return;
+                navigate(savedPurchase ? getRoleHome(role) : "/cart", { replace: true });
             } else {
+                //opens page after login according to role
+
                 navigate(getRoleHome(role), { replace: true });
             }
         } catch (err) {
-            const message = err.response?.data?.message;
-            const credentialError = err.response?.status === 401 &&
-                (message === "Wrong password." || message === "User does not exist. Please register.");
-            setErrors(authenticated ? getApiError(err) :
-                credentialError ? message : "Request failed. Please try again.");
+            setErrors(authenticated || err.response?.status === 403 ? getApiError(err) :
+                err.response?.status === 401 ? "Invalid email or password." : getApiError(err, "Request failed. Please try again."));
         } finally {
             submitting.current = false;
             setLoading(false);
@@ -114,7 +144,6 @@ function Login() {
                         onClick={() => setShowPassword(value => !value)}
                         onPointerLeave={() => setShowPassword(false)}
                         onPointerCancel={() => setShowPassword(false)}
-                        onBlur={() => setShowPassword(false)}
                     >
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
@@ -125,6 +154,9 @@ function Login() {
                 </div>
 
                 {errors && <p className="error">{errors}</p>}
+                <p className="auth-help-links">
+                    <Link to="/forgot-password">Forgot password?</Link>
+                </p>
 
                 <button type="submit" disabled={!isValid || loading}>
                     {loading ? "Logging in..." : "Login"}

@@ -6,9 +6,11 @@ from app.models.product import Product
 from app.models.cart import CartItem
 from app.models.order import Order
 from app.models.order import OrderDetail
+from app.models.order import OrderDecision
 from app.models.checkout_attempt import CheckoutAttempt
 from app.models.checkout_item import CheckoutItem
 from app.models.payment_verification import PaymentVerification
+from app.models.email_verification import CustomerEmail, EmailChallenge, OtpRateLimit
 
 
 __all__ = [
@@ -18,7 +20,11 @@ __all__ = [
     "CartItem",
     "Order",
     "OrderDetail",
+    "OrderDecision",
     "CheckoutAttempt",
     "CheckoutItem",
     "PaymentVerification",
+    "CustomerEmail",
+    "EmailChallenge",
+    "OtpRateLimit",
 ]

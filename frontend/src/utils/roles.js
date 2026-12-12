@@ -1,6 +1,6 @@
 import { InvalidTokenError, jwtDecode } from "jwt-decode";
 
-export const STAFF_ROLES = ["admin", "support"];
+export const STAFF_ROLES = ["admin", "support", "delivery_agent", "manager", "super_admin"];
 
 export function getUserRole(token) {
     if (!token) return null;

@@ -15,6 +15,7 @@ function AccountMenu({ isAuthenticated, role, onLogout }) {
         };
         document.addEventListener("pointerdown", handleClickOutside);
         return () => {
+          //removes the listener when the component is removed, to avoid leaving it active.
             document.removeEventListener("pointerdown", handleClickOutside);
         };
     }, []);
